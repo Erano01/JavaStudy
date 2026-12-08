@@ -1,19 +1,18 @@
 package me.erano.com.example1;
 
-//Originator
+import me.erano.com.gof.constraintsolver.Location;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class ConstraintSolver {
 
-    //State
     private volatile Location state;
-    //Memento that handle our state
-    private SolverState solverState = new SolverState();
+    private ConstraintSolver.SolverState memento = new ConstraintSolver.SolverState();
 
     public ConstraintSolver(Location state) {
         this.state = state;
-        solverState.setOriginator(this);
-    }
-    public Location getState() {
-        return state;
+        memento.setOriginator(this);
     }
 
     public synchronized void setState(Location state) {
@@ -21,8 +20,8 @@ public class ConstraintSolver {
         this.state = state;
     }
 
-    public SolverState getMemento() {
-        return solverState;
+    public ConstraintSolver.SolverState getMemento() {
+        return memento;
     }
 
     @Override
@@ -30,4 +29,33 @@ public class ConstraintSolver {
         return "Originator [state=" + state + "]";
     }
 
+    public class SolverState {
+        private ConstraintSolver originator;
+        private List<Location> states;
+        private int position = 0;
+
+        public SolverState() {
+//			states = Collections.synchronizedList(new ArrayList<String>());
+            states = new ArrayList<Location>();
+        }
+
+        public void setOriginator(ConstraintSolver originator) {
+            this.originator = originator;
+        }
+
+        public synchronized void save() {
+            Location state = originator.state;
+            System.out.println("Memento: Saving state: " + state);
+            states.add(state);
+            position++;
+        }
+
+        public synchronized void undo() {
+            int currentPosition = position;
+            currentPosition -= 2;
+            Location previousState = states.get(currentPosition);
+            originator.setState(previousState);
+            System.err.println("Memento: Undoing to: " + previousState);
+        }
+    }
 }

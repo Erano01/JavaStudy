@@ -1,13 +1,16 @@
 package me.erano.com;
 
+import me.erano.com.gof.maze.BombedMazeGame;
+import me.erano.com.gof.maze.EnchantedMazeGame;
+import me.erano.com.gof.maze.MazeGame;
 import java.util.AbstractCollection;
 
-import me.erano.com.example4.Client;
-import me.erano.com.example4.creator.Figure;
-import me.erano.com.example4.creator.LineFigure;
-import me.erano.com.example4.creator.TextFigure;
-import me.erano.com.example4.product.Manipulator;
-import me.erano.com.example5.Document;
+import me.erano.com.gof.manipulator.Client;
+import me.erano.com.gof.manipulator.creator.Figure;
+import me.erano.com.gof.manipulator.creator.LineFigure;
+import me.erano.com.gof.manipulator.creator.TextFigure;
+import me.erano.com.gof.manipulator.product.Manipulator;
+import me.erano.com.example3.Document;
 
 public class Application {
 	
@@ -16,19 +19,21 @@ public class Application {
 	private AbstractCollection collection;
 	
 	public static void main(String[] args) {
+		gofMaze();
+
 		
-//		ex1
+//		gof.document -> GoF Motivation
 //		Client adobeAcrobatClient = new AdobeAcrobatClient();
 //		Document document = adobeAcrobatClient.newDocument();
 //		adobeAcrobatClient.openDocument(document);
 		
-//		ex2
+//		ex1
 //		Restaurant beefResto = new BeefBurgerRestaurant();
 //		Burger beefBurger = beefResto.orderBurger();
 //		Restaurant veggieResto = new VeggieBurgerRestaurant();
 //		Burger veggieBurger = veggieResto.orderBurger();
 		
-//		ex3
+//		ex2
 //		MessageCreator jsonCreator = new JSONMessageCreator();
 //		Message jsonMsg = jsonCreator.getMessage();
 //		System.out.println(jsonMsg.getContent());
@@ -37,7 +42,7 @@ public class Application {
 //		Message textMsg = textCreator.getMessage();
 //		System.out.println(textMsg.getContent());
 		
-//		ex4
+//		gof.manipulator -> GoF Consequences (paralel sınıf hiyerarşileri)
 		Figure lineFigure = new LineFigure();
         Manipulator lineManipulator = lineFigure.createManipulator();
 
@@ -53,14 +58,20 @@ public class Application {
         System.out.println("\nPerforming manipulation with TextManipulator:");
         client.performManipulation();
 		
-//		ex5
+//		ex3
         System.out.println("\n");
 		Document excelDocument = Document.createExcelDocument("Excel001");
 		System.out.println(excelDocument.toString());
 		
-//		ex6
+//		ex4
 		
 		
 	}
 
+	// gof.maze -> GoF Sample Code (s. 114-115)
+	private static void gofMaze() {
+		System.out.println(new MazeGame().createMaze());
+		System.out.println(new BombedMazeGame().createMaze());
+		System.out.println(new EnchantedMazeGame().createMaze());
+	}
 }

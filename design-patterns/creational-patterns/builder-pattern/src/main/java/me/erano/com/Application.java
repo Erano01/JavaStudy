@@ -1,17 +1,22 @@
 package me.erano.com;
 
-import me.erano.com.example4.ASCIIConverter;
-import me.erano.com.example4.RTFReader;
-import me.erano.com.example4.TeXConverter;
-import me.erano.com.example4.TextConverter;
-import me.erano.com.example4.TextWidgetConverter;
-import me.erano.com.example4.product.ASCIIText;
-import me.erano.com.example4.product.TeXText;
-import me.erano.com.example4.product.TextWidget;
+import me.erano.com.gof.maze.CountingMazeBuilder;
+import me.erano.com.gof.maze.MazeGame;
+import me.erano.com.gof.maze.StandardMazeBuilder;
+import me.erano.com.gof.rtf.ASCIIConverter;
+import me.erano.com.gof.rtf.RTFReader;
+import me.erano.com.gof.rtf.TeXConverter;
+import me.erano.com.gof.rtf.TextConverter;
+import me.erano.com.gof.rtf.TextWidgetConverter;
+import me.erano.com.gof.rtf.product.ASCIIText;
+import me.erano.com.gof.rtf.product.TeXText;
+import me.erano.com.gof.rtf.product.TextWidget;
 
 public class Application {
 
 	public static void main(String[] args) {
+		gofMaze();
+
 		
 //		ex1
 //		Director director = new Director();
@@ -39,7 +44,7 @@ public class Application {
 //        schemaBuilder.engine("90").nbrOfDoors(3);
 //        System.out.println(schemaBuilder.build());
         
-//      ex4
+//      gof.rtf -> GoF Motivation
 		//ASCII
         TextConverter asciiConverter = new ASCIIConverter();
         RTFReader reader = new RTFReader(asciiConverter);
@@ -64,7 +69,7 @@ public class Application {
         System.out.println("Text Widget: ");
         System.out.println(textWidget);
         
-//      ex5
+//      ex4
 //		Client client = new Client();
 //		UserWebDTOBuilder webDTOBuilder = new UserWebDTOBuilder();
 //		User user = new User();
@@ -83,7 +88,7 @@ public class Application {
 //        System.out.println(userDTO.getAge());
 //        System.out.println(userDTO.getAddress());
         
-//      ex6
+//      ex5
 //        Client client =  new Client();
 //		User user = new User();
 //		user.setBirthday(LocalDate.of(2001, 1, 1));
@@ -100,5 +105,15 @@ public class Application {
 //		System.out.println(userDTO.getName());
 //		System.out.println(userDTO.getAge());
 //		System.out.println(userDTO.getAddress());
+	}
+
+	// gof.maze -> GoF Sample Code (s. 101-105)
+	private static void gofMaze() {
+		MazeGame game = new MazeGame();
+		System.out.println(game.createMaze(new StandardMazeBuilder()));
+
+		CountingMazeBuilder counter = new CountingMazeBuilder();
+		game.createMaze(counter);
+		System.out.println("The maze has " + counter.getRooms() + " rooms and " + counter.getDoors() + " doors");
 	}
 }

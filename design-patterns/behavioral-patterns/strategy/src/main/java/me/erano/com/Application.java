@@ -1,18 +1,18 @@
 package me.erano.com;
 
-import me.erano.com.example1.ArrayCompositor;
-import me.erano.com.example1.Composition;
-import me.erano.com.example1.SimpleCompositor;
-import me.erano.com.example1.TeXCompositor;
-import me.erano.com.example2.*;
-import me.erano.com.example3.CreditCardPayment;
-import me.erano.com.example3.PayPalPayment;
-import me.erano.com.example3.ShoppingCart;
+import me.erano.com.gof.composition.ArrayCompositor;
+import me.erano.com.gof.composition.Composition;
+import me.erano.com.gof.composition.SimpleCompositor;
+import me.erano.com.gof.composition.TeXCompositor;
+import me.erano.com.example1.*;
+import me.erano.com.example2.CreditCardPayment;
+import me.erano.com.example2.PayPalPayment;
+import me.erano.com.example2.ShoppingCart;
 
 public class Application {
     public static void main(String[] args) {
 
-        //example 1 - gof
+        //gof.composition -> GoF Motivation
         /*
         String[] paragraph = {
                 "Strategy", "design", "pattern", "lets", "the", "algorithm",
@@ -32,7 +32,7 @@ public class Application {
 
          */
 
-        //example 2 - banking loan pricing algorithms
+        //example 1 - banking loan pricing algorithms
         LoanApplicationModel loanApplicationModel = new LoanApplicationModel();
         loanApplicationModel.setCreditScore(720);
         loanApplicationModel.setIncome(5000);
@@ -50,7 +50,7 @@ public class Application {
         LoanInterestRate context3 = new LoanInterestRate(new CollateralBasedPricing());
         System.out.println("Collateral Based Rate: " + context3.getRate(loanApplicationModel));
 
-        //example 3 -> payment strategies
+        //example 2 -> payment strategies
         ShoppingCart cart = new ShoppingCart();
 
         cart.setPayment(new CreditCardPayment("1234-5678-9876-5432"));

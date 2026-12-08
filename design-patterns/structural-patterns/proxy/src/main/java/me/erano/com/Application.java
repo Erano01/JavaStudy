@@ -1,9 +1,9 @@
 package me.erano.com;
 
-import me.erano.com.example1.Graphic;
-import me.erano.com.example1.GraphicFactory;
-import me.erano.com.example1.Point2D;
-import me.erano.com.example1.proxies.ProtectionImageProxy;
+import me.erano.com.gof.image.Graphic;
+import me.erano.com.gof.image.GraphicFactory;
+import me.erano.com.gof.image.Point2D;
+import me.erano.com.gof.image.proxies.ProtectionImageProxy;
 
 
 public class Application {

@@ -1,10 +1,12 @@
 package me.erano.com;
 
-import me.erano.com.example1.*;
-import me.erano.com.example2.AddMemberCommand;
-import me.erano.com.example2.Command;
-import me.erano.com.example2.EWSService;
-import me.erano.com.example2.MailTasksRunner;
+import me.erano.com.gof.menu.MacroCommand;
+import me.erano.com.gof.menu.SimpleCommand;
+import me.erano.com.gof.menu.*;
+import me.erano.com.example1.AddMemberCommand;
+import me.erano.com.example1.Command;
+import me.erano.com.example1.EWSService;
+import me.erano.com.example1.MailTasksRunner;
 
 import java.util.Arrays;
 
@@ -18,14 +20,16 @@ public class Application {
 
     // The command design pattern is an object alternative to call-back functions in procedural languages (passing an argument to a function and then executing another function).
     public static void main(String[] args) throws InterruptedException{
+        gofMacroCommand();
 
-        //ex1
+
+        //gof.menu -> GoF Motivation
         Document document = new Document(Arrays.asList("line1", "line2", "line3"));
 
-        me.erano.com.example1.Command openCommand = (me.erano.com.example1.Command) new OpenCommand(document);
-        me.erano.com.example1.Command closeCommand = (me.erano.com.example1.Command) new CloseCommand(document);
-        me.erano.com.example1.Command copyCommand = (me.erano.com.example1.Command) new CopyCommand(document, "line1");
-        me.erano.com.example1.Command pasteCommand = (me.erano.com.example1.Command) new PasteCommand(document);
+        me.erano.com.gof.menu.Command openCommand = (me.erano.com.gof.menu.Command) new OpenCommand(document);
+        me.erano.com.gof.menu.Command closeCommand = (me.erano.com.gof.menu.Command) new CloseCommand(document);
+        me.erano.com.gof.menu.Command copyCommand = (me.erano.com.gof.menu.Command) new CopyCommand(document, "line1");
+        me.erano.com.gof.menu.Command pasteCommand = (me.erano.com.gof.menu.Command) new PasteCommand(document);
 
         Menu menu = new Menu();
         menu.addMenuItem(new MenuItem("Open Document", openCommand));
@@ -38,7 +42,7 @@ public class Application {
         menu.select(4);
         menu.select(2);
 
-        //ex2
+        //ex1
         EWSService service = new EWSService();
         Command c1 = new AddMemberCommand("a@a.com", "spam", service);
         MailTasksRunner.getInstance().addCommand(c1);
@@ -48,5 +52,16 @@ public class Application {
         MailTasksRunner.getInstance().shutdown();
 
         //java.lang.Runnable interface represents the Command Design Pattern.
+    }
+
+    // gof.menu -> GoF Sample Code'daki MacroCommand ve SimpleCommand (s. 240-241)
+    private static void gofMacroCommand() {
+        Document document = new Document(Arrays.asList("line1", "line2", "line3"));
+        MacroCommand macro = new MacroCommand();
+        macro.add(new SimpleCommand<>(document, Document::open));
+        macro.add(new CopyCommand(document, "line2"));
+        macro.add(new PasteCommand(document));
+        macro.add(new SimpleCommand<>(document, Document::close));
+        macro.execute();
     }
 }

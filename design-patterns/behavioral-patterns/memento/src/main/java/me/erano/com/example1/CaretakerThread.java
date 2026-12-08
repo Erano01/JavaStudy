@@ -1,21 +1,18 @@
 package me.erano.com.example1;
 
-//Caretaker
 public class CaretakerThread extends Thread{
+    private ConstraintSolver.SolverState memento;
 
-    //memento
-    private SolverState solverState;
-
-    public CaretakerThread(SolverState solverState) {
-        this.solverState = solverState;
+    public CaretakerThread(ConstraintSolver.SolverState memento) {
+        this.memento = memento;
     }
 
     public void run() {
-        for(int i = 0; i < 11; i++) {
+        for(int i = 0; i < 10; i++) {
             if(i != 0 && i % 5 == 0)
-                solverState.undo();
+                memento.undo();
             else
-                solverState.save();
+                memento.save();
             try {
                 sleep(2000);
             } catch (InterruptedException e) {

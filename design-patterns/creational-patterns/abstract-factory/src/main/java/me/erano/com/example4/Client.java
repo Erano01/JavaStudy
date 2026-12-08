@@ -1,21 +1,22 @@
 package me.erano.com.example4;
 
-import me.erano.com.example4.factory.UnitFactory;
-import me.erano.com.example4.product.LandUnit;
-import me.erano.com.example4.product.NavalUnit;
+import me.erano.com.example4.factory.ResourceFactory;
+import me.erano.com.example4.product.Instance;
+import me.erano.com.example4.product.Storage;
 
 public class Client {
 
-	private LandUnit landUnit;
-	private NavalUnit navalUnit;
+	private ResourceFactory resourceFactory;
 	
-	public Client(UnitFactory unitFactory) {
-		this.landUnit=unitFactory.createLandUnit();
-		this.navalUnit=unitFactory.createNavalUnit();
+	public Client(ResourceFactory resourceFactory) {
+		this.resourceFactory = resourceFactory;
 	}
 	
-	public void renderGame() {
-        landUnit.walk();
-        navalUnit.swim();
-    }
+	public Instance createServer(Instance.Capacity cap, int storageMib) {
+		Instance instance = resourceFactory.createInstance(cap);
+		Storage storage = resourceFactory.createStorage(storageMib);
+		instance.attachStorage(storage);
+		return instance;
+	}
+	
 }

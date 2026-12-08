@@ -3,10 +3,10 @@ package me.erano.com;
 import java.util.List;
 import java.util.Random;
 
-import me.erano.com.example3.Column;
-import me.erano.com.example3.Glyph;
-import me.erano.com.example3.GlyphFactory;
-import me.erano.com.example3.Row;
+import me.erano.com.gof.glyph.Column;
+import me.erano.com.gof.glyph.Glyph;
+import me.erano.com.gof.glyph.GlyphFactory;
+import me.erano.com.gof.glyph.Row;
 
 public class Application {
 	
@@ -36,7 +36,7 @@ public class Application {
 //        System.out.println("==========================================");
 //        System.out.println("Total: " + ((BOOKS_TO_INSERT * 20 + BOOK_TYPES * 30) / 1024 / 1024) + "MB (instead of " + ((BOOKS_TO_INSERT * 50) / 1024 / 1024) + "MB)");
 		
-		//example3
+		//gof.glyph -> GoF Motivation
 		GlyphFactory factory = new GlyphFactory();
         Glyph a = factory.getCharacter('a'); // Shared flyweights
         Glyph b = factory.getCharacter('b');
@@ -50,7 +50,7 @@ public class Application {
         row.draw("Times New Roman");// Drawing glyphs with extrinsic state (font)
         column.draw("Arial");
         
-        //example 4
+        //example 3
         //java.lang.Integer, Short, Byte etc. Here the valueOf static method serves as the factory method.
         //
         

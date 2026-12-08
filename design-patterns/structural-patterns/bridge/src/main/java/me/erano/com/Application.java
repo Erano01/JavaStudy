@@ -1,25 +1,25 @@
 package me.erano.com;
 
-import me.erano.com.example1.abstraction.IconWindow;
-import me.erano.com.example1.abstraction.TransientWindow;
-import me.erano.com.example1.abstraction.Window;
-import me.erano.com.example1.implementor.PMWindowImp;
-import me.erano.com.example1.implementor.WindowImp;
-import me.erano.com.example1.implementor.XWindowImp;
-import me.erano.com.example2.FifoCollection;
-import me.erano.com.example2.Queue;
-import me.erano.com.example2.SinglyLinkedList;
-import me.erano.com.example3.abstraction.AmericanRestaurant;
-import me.erano.com.example3.abstraction.ItalianRestaurant;
-import me.erano.com.example3.abstraction.Restaurant;
-import me.erano.com.example3.implementator.PepperoniPizza;
-import me.erano.com.example3.implementator.VeggiePizza;
+import me.erano.com.gof.window.abstraction.IconWindow;
+import me.erano.com.gof.window.abstraction.TransientWindow;
+import me.erano.com.gof.window.abstraction.Window;
+import me.erano.com.gof.window.implementor.PMWindowImp;
+import me.erano.com.gof.window.implementor.WindowImp;
+import me.erano.com.gof.window.implementor.XWindowImp;
+import me.erano.com.example1.FifoCollection;
+import me.erano.com.example1.Queue;
+import me.erano.com.example1.SinglyLinkedList;
+import me.erano.com.example2.abstraction.AmericanRestaurant;
+import me.erano.com.example2.abstraction.ItalianRestaurant;
+import me.erano.com.example2.abstraction.Restaurant;
+import me.erano.com.example2.implementator.PepperoniPizza;
+import me.erano.com.example2.implementator.VeggiePizza;
 
 public class Application {
 
 	public static void main(String[] args) {
 		
-//		ex1
+//		gof.window -> GoF Motivation
 		WindowImp xWindowImp = new XWindowImp();
 		Window iconWindow = new IconWindow(xWindowImp);
 		iconWindow.drawRect();
@@ -30,7 +30,7 @@ public class Application {
 		transientWindow.drawRect();
 		transientWindow.drawText();
 		
-//		ex2
+//		ex1
 		FifoCollection<Integer> collection = new Queue<>(new SinglyLinkedList<>());
 		collection.offer(10);
 		collection.offer(40);
@@ -40,7 +40,7 @@ public class Application {
 		System.out.println(collection.poll());
 		System.out.println(collection.poll());
 		
-//		ex3
+//		ex2
 		Restaurant americanRestaurant = new AmericanRestaurant(new PepperoniPizza());
         americanRestaurant.deliver();
 
@@ -49,12 +49,12 @@ public class Application {
         Restaurant italianRestaurant = new ItalianRestaurant(new VeggiePizza());
         italianRestaurant.deliver();
         
-//      ex4
+//      ex3
 //      	an example of bridge pattern often given is the JDBC API. More specifically the java.sql.DriverManager(abstraction class) class
 //      	with the java.sql.Driver(implementor interface) interface form a bridge pattern.
 //			com.mysql.jdbc.Driver and oracle.jdbc.driver.Driver is concrete implementors.
 
-//      ex5
+//      ex4
 //      	an example of bridge pattern often given is the Collections.newSetFromMap() method.
 //      	This method returns a Set which is backed by given map object.
 //        	see. 

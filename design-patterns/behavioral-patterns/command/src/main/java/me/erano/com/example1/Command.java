@@ -1,7 +1,8 @@
 package me.erano.com.example1;
 
-//declares an interface for executing an operation.
+//Interface implemented by all concrete
+//command classes
 public interface Command {
-
-    void execute();
+	
+	void execute();
 }
