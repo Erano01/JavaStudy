@@ -1,5 +1,12 @@
 package me.erano.com;
 
+import me.erano.com.gof.chart.ApplicationData;
+import me.erano.com.gof.chart.BarChart;
+import me.erano.com.gof.chart.PieChart;
+import me.erano.com.gof.chart.Spreadsheet;
+import me.erano.com.gof.clock.AnalogClock;
+import me.erano.com.gof.clock.ClockTimer;
+import me.erano.com.gof.clock.DigitalClock;
 import me.erano.com.example1.User;
 import me.erano.com.example1.YoutubeChannel;
 import me.erano.com.example2.LegacyUser;
@@ -19,6 +26,9 @@ public class Application {
     // For reliable and ordered messaging among threads, consider using one of the concurrent data structures in the
     // java.util.concurrent package. For reactive streams style programming, see the Flow API.
     public static void main(String[] args) {
+        gofChart();
+        gofClock();
+
         //example 1 -> Simple GoF Observer Design Pattern implementation
         YoutubeChannel channel = new YoutubeChannel("Erano01");
         User ali = new User("Ali");
@@ -69,5 +79,25 @@ public class Application {
 
         eventBus.callEvent(new PlayerJoinEvent("EranoMC"));
 
+    }
+
+    // gof.chart -> GoF Motivation (s. 293-294)
+    private static void gofChart() {
+        ApplicationData data = new ApplicationData();
+        Spreadsheet spreadsheet = new Spreadsheet(data);
+        new BarChart(data);
+        new PieChart(data);
+        data.setPercentages(50, 30, 20);
+        spreadsheet.edit(40, 40, 20); // tablo değişince grafikler de güncellenir
+    }
+
+    // gof.clock -> GoF Sample Code (s. 300-302)
+    private static void gofClock() {
+        ClockTimer timer = new ClockTimer(10, 59, 59);
+        DigitalClock digitalClock = new DigitalClock(timer);
+        new AnalogClock(timer);
+        timer.tick();          // 11:00:00, ikisi de çizilir
+        digitalClock.close();
+        timer.tick();          // yalnızca analog
     }
 }

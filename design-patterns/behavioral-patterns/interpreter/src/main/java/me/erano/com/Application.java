@@ -1,15 +1,25 @@
 package me.erano.com;
 
-import me.erano.com.example1.*;
-import me.erano.com.example2.ExpressionBuilder;
-import me.erano.com.example2.PermissionExpression;
-import me.erano.com.example2.Report;
-import me.erano.com.example2.User;
+import me.erano.com.gof.booleanexp.AndExp;
+import me.erano.com.gof.booleanexp.BooleanExp;
+import me.erano.com.gof.booleanexp.Constant;
+import me.erano.com.gof.booleanexp.Context;
+import me.erano.com.gof.booleanexp.NotExp;
+import me.erano.com.gof.booleanexp.OrExp;
+import me.erano.com.gof.booleanexp.VariableExp;
+import me.erano.com.gof.regex.*;
+import me.erano.com.example1.ExpressionBuilder;
+import me.erano.com.example1.PermissionExpression;
+import me.erano.com.example1.Report;
+import me.erano.com.example1.User;
 
 public class Application {
 
     public static void main(String[] args) {
+        gofBooleanExp();
 
+
+        // gof.regex -> GoF Motivation
         // Grammar: raining & (dogs | cats) *1
         // Terminal expressions
         RegularExpression raining = new LiteralExpression("raining");
@@ -27,7 +37,7 @@ public class Application {
         RegularExpression sequence = new SequenceExpression(raining, cats);
         System.out.println(sequence.interpret(sentence));
 
-        // example 2
+        // example 1
         /*
         Report report1  = new Report("Cashflow repot", "FINANCE_ADMIN OR ADMIN");
         ExpressionBuilder builder = new ExpressionBuilder();
@@ -59,5 +69,24 @@ public class Application {
         // Spring Expression Language (SpEL) ->
     }
 
+    // gof.booleanexp -> GoF Sample Code (s. 251-254)
+    private static void gofBooleanExp() {
+        // (true and x) or (y and (not x))
+        VariableExp x = new VariableExp("X");
+        VariableExp y = new VariableExp("Y");
+        BooleanExp expression = new OrExp(
+                new AndExp(new Constant(true), x),
+                new AndExp(y, new NotExp(x)));
 
+        Context context = new Context();
+        context.assign(x, false);
+        context.assign(y, true);
+        System.out.println(expression + " = " + expression.evaluate(context)); // true
+
+        // y yerine (not z)
+        VariableExp z = new VariableExp("Z");
+        BooleanExp replacement = expression.replace("Y", new NotExp(z));
+        context.assign(z, true);
+        System.out.println(replacement + " = " + replacement.evaluate(context)); // false
+    }
 }

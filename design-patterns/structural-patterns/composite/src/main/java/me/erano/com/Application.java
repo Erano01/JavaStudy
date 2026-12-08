@@ -1,22 +1,31 @@
 package me.erano.com;
 
-import me.erano.com.example1.Graphic;
-import me.erano.com.example1.Line;
-import me.erano.com.example1.Picture;
-import me.erano.com.example1.Rectangle;
-import me.erano.com.example1.Text;
-import me.erano.com.example2.BinaryFile;
-import me.erano.com.example2.Directory;
-import me.erano.com.example2.File;
-import me.erano.com.example3.SimpleTask;
-import me.erano.com.example3.Task;
-import me.erano.com.example3.TaskList;
+import me.erano.com.gof.equipment.Bus;
+import me.erano.com.gof.equipment.Cabinet;
+import me.erano.com.gof.equipment.Card;
+import me.erano.com.gof.equipment.Chassis;
+import me.erano.com.gof.equipment.FloppyDisk;
+import me.erano.com.gof.graphic.Graphic;
+import me.erano.com.gof.graphic.Line;
+import me.erano.com.gof.graphic.Picture;
+import me.erano.com.gof.graphic.Rectangle;
+import me.erano.com.gof.graphic.Text;
+import java.math.BigDecimal;
+
+import me.erano.com.example1.BinaryFile;
+import me.erano.com.example1.Directory;
+import me.erano.com.example1.File;
+import me.erano.com.example2.SimpleTask;
+import me.erano.com.example2.Task;
+import me.erano.com.example2.TaskList;
 
 public class Application {
 
 	public static void main(String[] args) {
+		gofEquipment();
+
 		
-//		ex1
+//		gof.graphic -> GoF Motivation
 		Graphic line = new Line();
 		Graphic rectangle = new Rectangle();
 		Graphic text = new Text();
@@ -27,7 +36,7 @@ public class Application {
 		picture.draw();
 		picture.getChild(1).draw();
 	
-//		ex2
+//		ex1
 		File file1 = new BinaryFile("File1", 1000);
 		Directory dir1 = new Directory("dir1");
 		dir1.addFile(file1);
@@ -43,7 +52,7 @@ public class Application {
 		File root2 = new BinaryFile("Another file", 200);
 		root2.ls();
 		
-//		ex3
+//		ex2
         Task simpleTask1 = new SimpleTask("Complete Coding");
         Task simpleTask2 = new SimpleTask("Write Documentation");
         
@@ -58,5 +67,20 @@ public class Application {
         projectTasks.addTask(phase1Tasks);
         projectTasks.display();
 		
+	}
+
+	// gof.equipment -> GoF Sample Code (s. 170-172)
+	private static void gofEquipment() {
+		Cabinet cabinet = new Cabinet("PC Cabinet");
+		Chassis chassis = new Chassis("PC Chassis");
+		cabinet.add(chassis);
+
+		Bus bus = new Bus("MCA Bus");
+		bus.add(new Card("16Mbs Token Ring", 10, new BigDecimal("100"), new BigDecimal("90")));
+
+		chassis.add(bus);
+		chassis.add(new FloppyDisk("3.5in Floppy", 3, new BigDecimal("20"), new BigDecimal("15")));
+
+		System.out.println("The net price is " + chassis.netPrice()); // 120
 	}
 }

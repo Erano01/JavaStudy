@@ -1,5 +1,7 @@
 package me.erano.com;
 
+import me.erano.com.gof.maze.MazeFactory;
+import me.erano.com.gof.maze.MazeGame;
 import me.erano.com.example1.EagerRegistry;
 import me.erano.com.example2.LazyRegistryWithDCL;
 import me.erano.com.example3.LazyRegistryHolderIdiom;
@@ -8,6 +10,8 @@ import me.erano.com.example4.RegistryEnum;
 public class Application {
 
 	public static void main(String[] args) {
+		gofMaze();
+
 		
 //		ex1
 		EagerRegistry eagerRegistry1 = EagerRegistry.getInstance();
@@ -32,5 +36,11 @@ public class Application {
 //		java.lang.Runtime class in standard java API is a singleton example
 		//currentRuntime ve getRuntime() inceleyin
 		Runtime runtime;
+	}
+
+	// gof.maze -> GoF Sample Code (s. 132-133), MAZESTYLE=bombed veya MAZESTYLE=enchanted ile de çalıştır
+	private static void gofMaze() {
+		System.out.println(MazeFactory.getInstance() == MazeFactory.getInstance());
+		System.out.println(new MazeGame().createMaze());
 	}
 }
