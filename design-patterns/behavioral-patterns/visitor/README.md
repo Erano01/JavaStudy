@@ -6,6 +6,8 @@
 
 Bir nesne yapısının elementleri üzerinde çalışacak bir operasyon temsil et. Visitor, elementlerin sınıflarında değişiklik yapmadan onlar üzerinde çalışacak yeni bir operasyon tanımlamanıza izin verir.
 
+// Kısaca Çözüm: Yeni bir operasyon ekleyerek var olan sınıfın kohezyonunu düşürmek yerine, her operasyon için yeni bir Visitor sınıfı yazmak.
+
 ### Motivation
 
 Programları soyut syntax ağacı (AST) olarak temsil eden bir derleyici düşünün.\
