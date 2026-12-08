@@ -6,7 +6,18 @@
 
 Bir nesne yapısının elementleri üzerinde çalışacak bir operasyon temsil et. Visitor, elementlerin sınıflarında değişiklik yapmadan onlar üzerinde çalışacak yeni bir operasyon tanımlamanıza izin verir.
 
-// Kısaca Çözüm: Yeni bir operasyon ekleyerek var olan sınıfın kohezyonunu düşürmek yerine, her operasyon için yeni bir Visitor sınıfı yazmak.
+// Kısaca Çözüm: Yeni bir operasyon ekleyerek var olan sınıfın kohezyonunu düşürmek yerine, her operasyon için yeni bir Visitor sınıfı yazmak. Visitor, gerektiği yerde kullanıldığında cohesion'u yükseltir.
+
+// Ayrıca:
+// Visitor uygulanmadığında: Nesne yapısındaki elementlere sürekli yeni operasyon eklenir ve bunlar element sınıflarının içine yazılır.
+// - SRP'ye aykırıdır: Element sınıfı kendi sorumluluğunun yanında birbiriyle ilgisiz operasyonları da üstlenir. Değişmek için birden fazla sebebi olur ve kohezyonu düşer.
+// - OCP'ye aykırıdır: Her yeni operasyon için var olan bütün element sınıflarını değiştirmek gerekir.
+
+// Visitor uygulandığında:
+// - SRP: Her operasyon kendi Visitor sınıfında toplanır, element sınıfları yalnızca kendi sorumluluğunu taşır.
+// - OCP: Yeni operasyon, yeni bir Visitor sınıfı yazılarak eklenir. Element sınıfları değişmez.
+
+// Dikkat: OCP yalnızca yeni operasyon eklerken sağlanır. Yeni bir element sınıfı eklenirse bütün Visitor'lar değişir. Bu yüzden Visitor, element sınıfları nadiren değişiyor ama sık sık yeni operasyon ekleniyorsa uygundur.
 
 ### Motivation
 
