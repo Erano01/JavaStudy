@@ -16,5 +16,11 @@
 		<module>jax-rs</module>
         <module>concurrency</module>
         <module>dsa-algorithms</module>
+		<module>solid-principles</module>
+		<module>solid-principles/single-responsibility-principle</module>
+		<module>solid-principles/open-closed-principle</module>
+		<module>solid-principles/liskov-substitution-principle</module>
+		<module>solid-principles/interface-segregation-principle</module>
+		<module>solid-principles/dependency-inversion-principle</module>
 	</modules>
 </project>
