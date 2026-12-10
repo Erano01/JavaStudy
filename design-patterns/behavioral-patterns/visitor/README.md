@@ -26,7 +26,7 @@ Bu ağaç üzerinde type-checking, kod üretimi, optimizasyon, akış analizi ve
 Çoğu, düğümün türüne göre farklı davranır. Bu yüzden atama, değişken erişimi ve aritmetik ifade için ayrı düğüm sınıfları vardır.\
 Belirli bir dil için bu sınıflar pek değişmez.
 
-![Node hiyerarşisi](node-hierarchy.png)
+![Node hiyerarşisi](src/main/resources/node-hierarchy.png)
 
 Operasyonları düğüm sınıflarına dağıtırsak:
 
@@ -35,11 +35,11 @@ Operasyonları düğüm sınıflarına dağıtırsak:
 
 Çözüm, ilgili operasyonları sınıflardan alıp visitor adlı ayrı bir nesnede toplamaktır. Ağaç dolaşılırken visitor elemanlara verilir. Onu kabul eden (accept) eleman, visitor'da kendi sınıfına karşılık gelen metodu çağırır ve kendisini argüman olarak geçer.
 
-![Visitor olmadan ve Visitor ile](visitor-vs-nonvisitor.png)
+![Visitor olmadan ve Visitor ile](src/main/resources/visitor-vs-nonvisitor.png)
 
 Tüm visitor'ların ortak üst sınıfı NodeVisitor'dır ve her düğüm sınıfı için bir operasyon bildirir.
 
-![NodeVisitor hiyerarşisi](node-visitor-hierarchy.png)
+![NodeVisitor hiyerarşisi](src/main/resources/node-visitor-hierarchy.png)
 
 Böylece iki hiyerarşi oluşur: elemanlar (Node) ve operasyonlar (NodeVisitor).\
 Yeni Node alt sınıfı gerekmedikçe, yeni fonksiyon eklemek için yeni bir NodeVisitor alt sınıfı yazmak yeterlidir.
@@ -54,7 +54,7 @@ Visitor'ı şu durumlarda kullanın:
 
 ### Structure
 
-![Visitor yapısı](visitor-structure.png)
+![Visitor yapısı](src/main/resources/visitor-structure.png)
 
 ### Participants
 
