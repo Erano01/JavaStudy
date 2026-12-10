@@ -1,88 +1,75 @@
-# ABSTRACT FACTORY
+# What Does Abstract Factory Solve?
 
-### Intent
+## GoF & Java Implementation Ways:
+Abstract Factory Java dilinin özellikleri veya diğer patternlar ile işbirliği yaptığında birçok farklı şekilde implement edilebilir.
 
-Birbirleri ile ilişkili veya birbirine bağımlı nesneler ailelerini yaratırken somut sınıflarını belirtmeden arayüz sağlar.
 
-not: birbiri ile çalışması için yazılmış 2 product nesne varsa bu pattern uygulanabilir.
+### 1-) Factory Method (GoF Implementation 1): 
+Her product için bir create metodu ve bu her create methodu aslında bir factory methoddur. UML'deki hali budur. Her aile için AbstractFactory'nin bir subclass'ı yazılır. GoF da bunu söylüyor: concrete factory, ürünleri genelde factory method'larla yaratır.
+- Java örnekleri: java.sql.Connection, jakarta.jms.Session.
 
-Also Known As : Kit
+### 2-) Prototype Pattern Collaboration (GoF Implementation 2): 
 
-not: “Kit” veya “Product family” duyduğun zaman bu şuna referansdır: sınıflar doğrudan inheritance aracılığı ile birbirleriyle ilgili olmasalarda bu nesnelerin birlikte çalışan gruplar olduğu ifade ediliyordur. 
+### 3-) Singleton Pattern Collaboration (Enum & Singleton Factory)
 
-### Motivation
 
-Çoklu görünüm ve his standartlarını destekleyen bir kullanıcı arayüzü toolkit düşünün. Motif ve Presentation Manager(PM) gibi.\
-Farklı görünüm ve his standartları, ScrollBars, Windows ve Buttons gibi kullanıcı arayüzü Widgetlarının farklı görünümlerini ve davranışlarını tanımlar.\
-Farklı görünüm ve his standartları arasında taşınabilir olması için, bir uygulama widget'larını belirli bir görünüm ve his standartı için hard-code etmemelidir. \
-Uygulama genelinde görünüm ve his standartına özgü widget sınıflarını somutlaştırmak, daha sonra görünüm ve his standartını değiştirmeyi zorlaştırır.
 
-Bu problemi, her bir widgeti oluşturmak için bir arayüz tanımlayan soyut bir WidgetFactory sınıfı tanımlayarak çözebiliriz. \
-Her bir widget için bir soyut sınıf (Window,ScrollBar gibi) vardır ve somut subclasslar belirli görünüm ve his standartlarına uygun widget'lar implement eder(PMWindow,PMScrollBar, MotifWindow,MotifScrollBar gibi).  \
-WidgetFactory'nin arayüzünde, her soyut widget sınıfı için yeni bir widget nesnesi döndüren bir operasyon bulunur. \
-Client'ler, widget örnekleri elde etmek için bu işlemleri çağırır, ancak Clientler kullandıkları somut sınıfların farkında değildir. \
-Böylece clientler, belirli bir görünüm ve his oluşturmadan bağımsız kalır.
+------
 
-Her görünüm ve his standardı için WidgetFactory'nin somut bir subclass'ı vardır (PMWidgetFactory, MotifWidgetFactory gibi). Her subclass, görünüm ve his için uygun widget'i oluşturmak üzere operasyonları gerçekleştirir. \
-Örneğin, MotifWidgetFactory'deki createScrollBar() operasyonu bir MotifScrollBar örneği oluşturur ve döndürürken, PMWidgetFactory'deki karşılık gelen operasyon PMScrollBar örneği döndürür.\
-Client'ler yalnızca WidgetFactory arayüzü aracılığıyla widget'lar oluştururlar ve belirli bir görünüm ve his için widget'ları gerçekleştiren sınıflar hakkında hiçbir bilgiye sahip değillerdir(bu bilgileri Factory arayüzü ve subclassları bilir).\
-Başka bir deyişle, Client'lerin yalnızca soyut bir sınıf tarafından tanımlanan bir arayüze bağlı kalmaları gerekir, belirli bir somut sınıfa bağlı kalmaları gerekmez.
+2. Prototype tabanlı factory . Her aile için subclass yazılmaz. Tek bir concrete factory sınıfı, ailenin prototip nesneleriyle doldurulur ve create çağrıları bu prototipleri clone() ile kopyalar. Yeni bir aile eklemek yeni bir sınıf değil, yeni bir konfigürasyon demektir.
+   WidgetFactory motif = new PrototypeWidgetFactory(new MotifWindow(), new MotifScrollBar());
 
-Bir WidgetFactory aynı zamanda somut widget sınıfları arasındaki bağımlılıkları da zorunlu kılar.\
-MotifScrollBar ,MotifButton ve MotifTextEditor birlikte kullanılmalıdır ve bu kısıtlama MotifWidgetFactory kullanmanın sonucu olarak otomatik olarak gerçekleştirirlir.
+3. Genişletilebilir (parametreli) factory (GoF Implementation 3). Her ürün için ayrı metot yerine tek bir make(kind) metodu olur. Java'da generic ve Class token'ı kullanıldığında tip güvenli hale gelir:
+   <T> T create(Class<T> productType);
+- Esnektir: yeni bir ürün tipi eklemek arayüzü değiştirmez. Bedeli şu: hangi ürünlerin desteklendiğini derleyici kontrol edemez, hata runtime'da çıkar.
+- BeanFactory.getBean(Class) ve Guice'ın Injector.getInstance(Class) metodu bu şekle benzer. Ancak bunlarda ürün ailesi kavramı yok, bu yüzden tam bir abstract factory sayılmazlar.
 
-![image](https://github.com/user-attachments/assets/82d6918c-5e6b-4081-85c7-c14611624888)
+4. Singleton factory (GoF Implementation 1). Her aile için concrete factory'den tek bir örnek bulunur.
 
-### Applicability
+5. Enum ile factory. Her enum sabiti bir concrete factory olur. Enum singleton'da olduğu gibi tekillik, serileştirme güvenliği ve ailelerin listesi (values()) kendiliğinden gelir:
+enum Theme implements WidgetFactory {
+    MOTIF { public Window createWindow() { return new MotifWindow(); } ... },
+    PM    { public Window createWindow() { return new PMWindow(); } ... };
+}
 
-Abstract Factory Pattern'i şu durumlarda kullanın:
+6. Lambda / Supplier ile kompozisyon. Subclass yerine fonksiyonlar kullanılır ve factory'nin kendisi bir veri nesnesi olur:
+record WidgetFactory(Supplier<Window> window, Supplier<ScrollBar> scrollBar) {}
+WidgetFactory motif = new WidgetFactory(MotifWindow::new, MotifScrollBar::new);
+Sınıf patlamasını önler. Fakat ailenin tutarlılığını (Motif ürünlerinin birlikte kullanılmasını) artık hiçbir sınıf garanti etmez, bu sorumluluk factory'yi kuran koda geçer.
 
-- Sistem Product'ların nasıl yaratıldığından, nasıl oluşturulduğundan(compose) ve nasıl sunulduğundan(representation) bağımsız olması gerektiğinde.
-- Sistem birden fazla Product ailesinden biri ile konfigure edilmesi gerektiğinde.
-- İlgili Product nesnelerinin aile hierarşisi birlikte kullanılacak şekilde tasarlanmışsa ve bu kısıtlamayı zorunlu kılmak istiyorsanız.
-- Productlar için sınıf kütüphanesi sağlamak istiyorsanız, ve sadece arayüzleri açıkça sunmak istiyorsanız, gerçekleştirmelerini değil.
+7. Statik newInstance() ile sağlayıcı arama. Abstract factory sınıfının kendisi hangi concrete factory'nin kullanılacağını keşfeder. Sırasıyla system property'ye, META-INF/services kaydına ve son olarak varsayılan implementasyona bakar.
+- Örnekler: DocumentBuilderFactory, TransformerFactory, XPathFactory, XMLInputFactory.
 
-### Structure
+8. ServiceLoader / SPI. Concrete factory'ler classpath'teki jar'lardan gelir ve uygulama kodu onları hiç new ile yaratmaz.
+- JDBC sürücüleri META-INF/services/java.sql.Driver üzerinden kaydolur.
+- JDK'da güzel iki örnek daha var:
+  - java.nio.file.FileSystem: Path, PathMatcher, WatchService ailesini üretir. ZipFileSystem'den alınan bir Path'i varsayılan dosya sisteminin bir operasyonuna verirsen ProviderMismatchException alırsın, yani aile kısıtı gerçekten uygulanıyor.
+  - java.nio.channels.spi.SelectorProvider: Selector ve channel ailesini üretir. Başka bir sağlayıcının channel'ını bir Selector'a kaydetmek IllegalSelectorException fırlatır.
 
-![image](https://github.com/user-attachments/assets/572def77-1ec8-408c-88e7-f126222796a9)
+9. DI container ile seçim. Abstract factory bir arayüz bean'idir, hangi concrete factory'nin kullanılacağına container karar verir:
+- Spring'de @Profile("prod"), @ConditionalOnClass / @ConditionalOnProperty gibi koşullar.
+- Spring Boot'un JMS ve DataSource auto-configuration'ı tam olarak bunu yapıyor: classpath'te hangi sağlayıcı varsa o ailenin factory'si bean olarak gelir.
 
-### Participants (katılımcılar)
+10. Generic'lerle derleme zamanında aile kontrolü. Ailenin karıştırılmasını derleyici yakalar:
+interface WidgetFactory<W extends Window, S extends ScrollBar> { W createWindow(); S createScrollBar(); }
+Bu yapı sealed interface'lerle birleştirilip daha da sıkılaştırılabilir. Bedeli imzaların karmaşıklaşması. Bu yüzden JDK'daki örnekler aile kontrolünü runtime'da yapmayı tercih ediyor (yukarıdaki NIO exception'ları gibi).
 
-- AbstractFactory (WidgetFactory)
-  - Soyut Product nesneleri yaratan operasyonlar için arayüz tanımlar.
-- ConcreteFactory (MotifWidgetFactory, PMWidgetFactory)
-  - somut product nesneleri oluşturmak için operasyonları gerçekleştirir.
-- AbstractProduct (Window, ScrollBar)
-  - product nesnelerinin tipi için arayüz tanımlamasıdır.
-- ConcreteProduct (MotifWindow, MotifScrollBar)
-  - İlgili somut factory tarafından oluşturulacak Product nesnesi tanımlar.
-  - AbstractProduct arayüzünü gerçekleştirir.
-- Client
-  - Sadece AbstractFactory ve AbstractProduct sınıfları tarafından tanımlanan arayüzleri kullanır.
-
-### Collaborations(işbirlikçiler)
-
-- Normalde ConcreteFactory sınıfının tek bir örneği run-time'da oluşturulur. Bu somut factory belirli gerçekleştirmelere sahip product nesneleri oluşturur. Farklı product nesneleri oluşturmak için, clientler farklı somut factory'ler kullanmalıdır.
-- AbstractFactory product nesnelerinin oluşturulmasını ConcreteFactory subclasslarına erteler.
-
-### Consequences(Sonuçlar)
-
-Abstract factory patterninin aşağıdaki yararları ve sorumlulukları vardır:
-
-1. Somut sınıfları izole eder. Abstract Factory deseni, bir uygulamanın oluşturduğu nesnelerin sınıflarını kontrol etmenize yardımcı olur. Bir factory, product nesnelerini oluşturma sorumluluğunu ve sürecini kapsüllediği için, clientleri gerçekleştirme sınıflarından izole eder. Clientler, instanceleri(örnekleri) soyut arayüzler üzerinden manipüle eder. Product sınıfı isimleri, somut fabrikanın gerçekleştirmesinde izole edilmiştir; client kodunda görünmezler.
-
-2. Product ailelerini değiştirmeyi kolaylaştırır. Somut factory sınıfı, bir uygulamada yalnızca bir kez - yani instance'i oluşturulduğu yerde - görünür. Bu, bir uygulamanın kullandığı somut factory'i değiştirmeyi kolaylaştırır. Farklı product konfigurasyonlarını, sadece somut factory'i değiştirerek kullanabilir. Bir soyut factory, eksiksiz bir product ailesi oluşturduğu için, tüm product ailesi bir kerede değişir. Kullanıcı arayüzü örneğimizde, ilgili factory nesnelerini değiştirip arayüzü yeniden oluşturarak Motif widget'larından Presentation Manager widget'larına geçebiliriz.
-
-3. Productlar arasında tutarlılığı(consistency) teşvik eder. Bir ailedeki product nesneleri birlikte çalışacak şekilde tasarlandığında, bir uygulamanın yalnızca bir aileden nesneler kullanması önemlidir. AbstractFactory, bunu yapmayı kolaylaştırır.
-
-4. Yeni tipte productları desteklemek zordur. Soyut fabrikaları yeni tipte productlar üretmek için genişletmek kolay değildir. Bunun nedeni, AbstractFactory arayüzünün oluşturulabilecek productların setini sabitlemesidir. Yeni tipde productları desteklemek, fabrika arayüzünü genişletmeyi gerektirir, bu da AbstractFactory sınıfını ve tüm alt sınıflarını değiştirmeyi içerir. Bu soruna bir çözümü Implementation bölümünde tartışıyoruz.
-
-5. Client kodu, somut factorylerle ve bu factoryler tarafından oluşturulan somut productlarla sıkı bir şekilde bağımlı(tightly coupled) değildir.
-
-Not:
-
-- Nesnelerin bir kümede birlikte çalıştığı birden fazla nesne kümeniz varsa, client kodunu somut nesnelerden ve onların factorylerinden ayırmak için abstract factory patternini kullanabilirsiniz.
-- Abstract factory patterni Factory method patternini birden çok nesne ailesi için kullanıyor gibi düşünebilirsin.
-- yeni bir product tipi eklemek base factory ve gerçekleştirmelerinde değişikliklere gidilmesi anlamına gelir.
-- somut factoryler singleton olabilir eğer bir tanesinin sadece tek bir örneği olsun istiyorsan.
-- Client kodunu somut factory örneği ile sağlarız. Factoryler runtime da değişebilir.
+┌──────────────────────┬─────────────────────────────────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│       Varyant        │      İşbirliği yaptığı pattern      │                                                                                 Nasıl                                                                                  │
+├──────────────────────┼─────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Klasik (GoF UML)     │ Factory Method                      │ Her createX() metodu aslında bir factory method. GoF da bunu söylüyor: concrete factory, ürünleri genelde factory method'larla yaratır.                                │
+├──────────────────────┼─────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Prototype tabanlı    │ Prototype                           │ Concrete factory ürünleri new ile değil, elindeki prototipleri kopyalayarak üretiyor.                                                                                  │
+├──────────────────────┼─────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Singleton factory    │ Singleton                           │ Her aile için tek bir factory örneği oluyor (NpgsqlFactory.Instance gibi).                                                                                             │
+├──────────────────────┼─────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Enum                 │ Singleton                           │ Enum singleton tekniği; her sabit hem bir concrete factory hem de bir singleton.                                                                                       │
+├──────────────────────┼─────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Parametreli          │ Genelde Prototype veya bir registry │ İçeride Map<Class, Prototype> ya da Map<Class, Supplier> tutuluyor. GoF da parametreli factory'nin Prototype ile kolaylaştığını yazıyor.                               │
+│ create(Class)        │                                     │                                                                                                                                                                        │
+├──────────────────────┼─────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ newInstance() / SPI  │ Service Locator (GoF dışı) ve       │ Concrete factory'yi bulan kısım Service Locator. newInstance() ise Effective Java'daki statik factory metodu. Bu, GoF'taki Factory Method ile aynı şey değil: GoF'unki │
+│                      │ statik factory metodu               │  subclass'ın override ettiği bir metot, statiği ise sadece new yerine kullanılan bir metot.                                                                            │
+├──────────────────────┼─────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ DI container         │ Dependency Injection / IoC (GoF     │ Concrete factory'yi Client seçmiyor, container dışarıdan veriyor.                                                                                                      │
+│                      │ dışı)                               │
