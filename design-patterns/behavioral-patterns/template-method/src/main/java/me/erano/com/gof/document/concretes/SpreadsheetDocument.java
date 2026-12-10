@@ -1,4 +1,6 @@
-package me.erano.com.gof.document;
+package me.erano.com.gof.document.concretes;
+
+import me.erano.com.gof.document.abstracts.Document;
 
 // ConcreteClass
 public class SpreadsheetDocument extends Document {

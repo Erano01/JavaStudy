@@ -1,4 +1,4 @@
-package me.erano.com.gof.document;
+package me.erano.com.gof.document.abstracts;
 
 import java.util.ArrayList;
 import java.util.List;

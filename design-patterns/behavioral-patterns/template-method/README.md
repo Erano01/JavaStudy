@@ -10,11 +10,11 @@ Application ve Document sınıflarını sağlayan bir uygulama framework'ü dü�
 
 Framework ile oluşturulan uygulamalar, kendi ihtiyaçlarına göre Application ve Document sınıflarından alt sınıf türetebilir. Örneğin bir çizim uygulaması DrawApplication ve DrawDocument alt sınıflarını tanımlar. Bir hesap tablosu uygulaması ise SpreadsheetApplication ve SpreadsheetDocument alt sınıflarını tanımlar.
 
-![Application ve Document sınıfları](img.png)
+![Application ve Document sınıfları](src/main/resources/img.png)
 
 Soyut Application sınıfı, bir dokümanı açma ve okuma algoritmasını OpenDocument operasyonunda tanımlar:
 
-![OpenDocument](img_2.png)
+![OpenDocument](src/main/resources/img_2.png)
 
 OpenDocument, bir dokümanı açmanın her adımını tanımlar. Dokümanın açılıp açılamayacağını kontrol eder, uygulamaya özgü Document nesnesini oluşturur, onu kendi doküman kümesine ekler ve Document'i bir dosyadan okur.
 
@@ -32,7 +32,7 @@ Template Method pattern'i şu durumlarda kullanılmalıdır:
 
 ### Structure
 
-![Template Method yapısı](img_1.png)
+![Template Method yapısı](src/main/resources/img_1.png)
 
 ### Participants
 
@@ -64,19 +64,19 @@ Template method'ların hangi operasyonların hook olduğunu (override edilebilir
 
 Bir alt sınıf, bir üst sınıf operasyonunun davranışını, o operasyonu override edip üst sınıf operasyonunu açıkça çağırarak genişletebilir:
 
-![DerivedClass::Operation](img_3.png)
+![DerivedClass::Operation](src/main/resources/img_3.png)
 
 Ne yazık ki miras alınan operasyonu çağırmayı unutmak kolaydır. Böyle bir operasyonu bir template method'a dönüştürerek, alt sınıfların onu nasıl genişleteceğinin kontrolünü üst sınıfa verebiliriz. Fikir, üst sınıftaki bir template method'dan bir hook operasyonu çağırmaktır. Böylece alt sınıflar bu hook operasyonunu override edebilir:
 
-![ParentClass::Operation](img_4.png)
+![ParentClass::Operation](src/main/resources/img_4.png)
 
 HookOperation, ParentClass'ta hiçbir şey yapmaz:
 
-![ParentClass::HookOperation](img_5.png)
+![ParentClass::HookOperation](src/main/resources/img_5.png)
 
 Alt sınıflar, davranışı genişletmek için HookOperation'ı override eder:
 
-![DerivedClass::HookOperation](img_6.png)
+![DerivedClass::HookOperation](src/main/resources/img_6.png)
 
 ### Related Patterns
 
