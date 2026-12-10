@@ -1,4 +1,4 @@
-package me.erano.com.gof.document;
+package me.erano.com.gof.document.abstracts;
 
 // AbstractClass
 public abstract class Document {

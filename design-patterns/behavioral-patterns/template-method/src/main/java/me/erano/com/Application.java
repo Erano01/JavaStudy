@@ -1,7 +1,7 @@
 package me.erano.com;
 
-import me.erano.com.gof.document.DrawApplication;
-import me.erano.com.gof.document.SpreadsheetApplication;
+import me.erano.com.gof.document.concretes.DrawApplication;
+import me.erano.com.gof.document.concretes.SpreadsheetApplication;
 import me.erano.com.gof.view.MyView;
 
 public class Application {
