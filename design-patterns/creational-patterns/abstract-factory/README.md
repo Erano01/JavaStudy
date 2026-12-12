@@ -27,6 +27,29 @@ Ancak kabaca kaç farklı abstract factory oluşturulabileceği 3 ana kategoride
 - 3.1 Supplier / lambda map
 
 # Orthogonal Concerns
-- Instance management: singleton çeşitleri, enum singleton
-- Thread-safety, lazy / eager
-- Family type-safety: generics, sealed interface
+Ürünün nasıl yaratıldığını değiştirmez, yukarıdaki 3 kategorinin her biriyle birleştirilebilir.
+
+### Factory Selection
+- Config, statik newInstance()
+- ServiceLoader / SPI
+- DI container
+
+### Factory Instance Management
+- Tek örnek: singleton — GoF Impl. 1
+- Aile başına bir örnek: multiton / enum
+- Çok örnek: factory state taşıyorsa (örn. JDBC Connection)
+- Scope başına örnek: ThreadLocal, DI scope
+- Lazy / eager, thread-safety
+
+### Family Safety
+- Compile-time: generics (aileler karışmaz), enum / sealed interface (aile kümesi sabittir)
+- Runtime: enum family tag, provider kontrolü (örn. ProviderMismatchException)
+
+### Product Management
+- Lifecycle: yeni / cache / pool
+- Kapatma sorumluluğu: client (AutoCloseable) veya container
+- Desteklenmeyen ürün: exception (örn. SQLFeatureNotSupportedException), Optional, Null Object
+
+### API Evolution & Encapsulation
+- Yeni ürün tipi eklemek: default metot, abstract class
+- Somut sınıfları gizlemek: package-private, JPMS
