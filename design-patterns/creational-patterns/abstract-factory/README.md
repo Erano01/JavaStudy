@@ -16,8 +16,8 @@ Dikkat: Enum ile yazılmış çok product'lı, tam bir Abstract Factory ekosiste
 ## Collaboration With Other Patterns/Mechanisms
 ### 1-) Prototype Pattern (an existing object is cloned)
 Factory'ye product'ın instance'i verilir, factory onu kopyalar.
-- Prototype as field -> her product için ayrı alan — GoF Impl. (örnek: prototype.gof.maze)
-- Prototype registry (Map) -> prototype'lar anahtarla seçilir (örnek: prototype.jmonkeyengine)
+- Prototype as field -> her product için ayrı alan — GoF Impl. (örnek: collaborations.prototype.gof.maze)
+- Prototype registry (Map) -> prototype'lar anahtarla seçilir (örnek: collaborations.prototype.jmonkeyengine)
 
 Dikkat: kopyada neyin paylaşılacağına karar vermek gerekir (shallow / deep copy).
 
@@ -39,6 +39,23 @@ Factory, aynı arayüzü uygulayan başka bir factory ile sarılır; client değ
 
 ### 6-) Bridge Pattern
 Factory, Bridge'in abstraction'ı ile ona uygun implementor'ı birlikte yaratır; client hangi implementor'ın seçildiğini bilmez.
+
+## Competition With Other Patterns/Mechanisms
+Aynı soruna farklı çözümlerdir: Abstract Factory yerine ne zaman seçilirler?
+
+### 1-) Factory Method
+Tek product varsa ve birlikte kullanılması gereken bir aile yoksa.
+
+### 2-) Prototype Pattern
+Kaynak nesne zaten client'ın elindeyse ve onun o anki halinin kopyası gerekiyorsa (kopyala-yapıştır, undo).
+
+### 3-) Builder Pattern
+Sorun hangi ailenin seçileceği değil, tek bir product'ın adım adım kurulmasıysa.
+
+### 4-) DI Container
+Product'lar uygulama açılırken bir kez yaratılıp enjekte edilecekse.
+
+Abstract Factory'nin kazandığı yer: birden fazla product birlikte ve uyumlu kullanılmak zorundaysa, aile de değişebiliyorsa.
 
 ## Orthogonal Concerns
 Factory'nin mimarisini ve product'ın nasıl yaratıldığını değiştirmez, yukarıdakilerin her biriyle birleştirilebilir.

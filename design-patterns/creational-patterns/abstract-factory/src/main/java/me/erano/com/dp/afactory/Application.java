@@ -28,10 +28,10 @@ import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.XmlEleme
 import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.products.View;
 import me.erano.com.dp.afactory.enums.guavacache.LocalCache;
 import me.erano.com.dp.afactory.enums.guavacache.factories.Strength;
-import me.erano.com.dp.afactory.prototype.gof.maze.MazePrototypeFactory;
-import me.erano.com.dp.afactory.prototype.jmonkeyengine.AssetPack;
-import me.erano.com.dp.afactory.prototype.jmonkeyengine.GameLevel;
-import me.erano.com.dp.afactory.prototype.jmonkeyengine.factories.DesktopAssetManager;
+import me.erano.com.dp.afactory.collaborations.prototype.gof.maze.MazePrototypeFactory;
+import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.AssetPack;
+import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.GameLevel;
+import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.factories.DesktopAssetManager;
 
 public class Application {
 
@@ -121,36 +121,36 @@ public class Application {
 		}
 	}
 
-	// prototype.gof.maze -> GoF Prototype, Sample Code (MazePrototypeFactory)
+	// collaborations.prototype.gof.maze -> GoF Prototype, Sample Code (MazePrototypeFactory)
 	// Sınıf adları classic.gof.maze ile aynı olduğu için tam adlarıyla yazıldı.
 	private static void prototypeGofMaze() {
-		System.out.println("===== prototype.gof.maze =====");
-		me.erano.com.dp.afactory.prototype.gof.maze.MazeGame game = new me.erano.com.dp.afactory.prototype.gof.maze.MazeGame();
+		System.out.println("===== collaborations.prototype.gof.maze =====");
+		me.erano.com.dp.afactory.collaborations.prototype.gof.maze.MazeGame game = new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.MazeGame();
 
 		MazePrototypeFactory simple = new MazePrototypeFactory(
-				new me.erano.com.dp.afactory.prototype.gof.maze.Maze(),
-				new me.erano.com.dp.afactory.prototype.gof.maze.Wall(),
-				new me.erano.com.dp.afactory.prototype.gof.maze.Room(),
-				new me.erano.com.dp.afactory.prototype.gof.maze.Door());
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Maze(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Wall(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Room(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Door());
 		MazePrototypeFactory bombed = new MazePrototypeFactory(
-				new me.erano.com.dp.afactory.prototype.gof.maze.Maze(),
-				new me.erano.com.dp.afactory.prototype.gof.maze.BombedWall(),
-				new me.erano.com.dp.afactory.prototype.gof.maze.RoomWithABomb(),
-				new me.erano.com.dp.afactory.prototype.gof.maze.Door());
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Maze(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.BombedWall(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.RoomWithABomb(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Door());
 		MazePrototypeFactory enchanted = new MazePrototypeFactory(
-				new me.erano.com.dp.afactory.prototype.gof.maze.Maze(),
-				new me.erano.com.dp.afactory.prototype.gof.maze.Wall(),
-				new me.erano.com.dp.afactory.prototype.gof.maze.EnchantedRoom(new me.erano.com.dp.afactory.prototype.gof.maze.Spell()),
-				new me.erano.com.dp.afactory.prototype.gof.maze.DoorNeedingSpell());
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Maze(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Wall(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.EnchantedRoom(new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Spell()),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.DoorNeedingSpell());
 
 		System.out.println(game.createMaze(simple));
 		System.out.println(game.createMaze(bombed));
 		System.out.println(game.createMaze(enchanted));
 	}
 
-	// prototype.jmonkeyengine -> jMonkeyEngine AssetManager
+	// collaborations.prototype.jmonkeyengine -> jMonkeyEngine AssetManager
 	private static void prototypeJMonkeyEngine() {
-		System.out.println("===== prototype.jmonkeyengine =====");
+		System.out.println("===== collaborations.prototype.jmonkeyengine =====");
 		Map<String, String> forest = new HashMap<>();
 		forest.put("Materials/Ground.j3m", "grass");
 		forest.put("Models/Tree.j3o", "pine");
