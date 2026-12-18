@@ -5,29 +5,67 @@ Ne zaman uygulanır: birden fazla product ailesi + aynı aileden productlar birl
 Bu pattern ayrıca şu şekilde de bilinir : Kit
 
 # Implementations
-Abstract Factory Java dilinin özellikleri kullanarak ve diğer patternlar ile işbirliği yaptığında birçok farklı şekilde implement edilebilir. Yüzden fazla şekilde oluşturulabilir diyebiliriz.
+Abstract Factory, Java dilinin özellikleri kullanılarak ve diğer patternlar ile işbirliği yaparak birçok farklı şekilde implement edilebilir.
 
-## 1-) Inheritance-based (a class creates the product)
-- 1.1 Classic (Factory Method) — GoF Impl. uses Factory Method
-- 1.2 Enum
+Factory tarafının yapısını (UML) değiştiren yollar:
+- 1.1 Classic — aile başına bir ConcreteFactory sınıfı (Factory Method kullanır)
+- 1.2 Enum — aile başına bir enum sabiti
 
-## 2-) Prototype-based (an existing object is cloned)
-- 2.1 Prototype as field — GoF Impl.
-- 2.2 Prototype registry
+Dikkat: Enum ile yazılmış çok product'lı, tam bir Abstract Factory ekosistemde nadirdir. Çünkü Abstract Factory'nin asıl gücü yeni aile eklenebilmesidir, enum ise aile kümesini kapatır.
 
-## 3-) Function-reference-based (a stored function is called)
-- 3.1 Supplier as field
-- 3.2 Supplier registry (Map)
+## Collaboration With Other Patterns/Mechanisms
+### 1-) Prototype Pattern (an existing object is cloned)
+Factory'ye product'ın instance'i verilir, factory onu kopyalar.
+- Prototype as field -> her product için ayrı alan — GoF Impl. (örnek: collaborations.prototype.gof.maze)
+- Prototype registry (Map) -> prototype'lar anahtarla seçilir (örnek: collaborations.prototype.jmonkeyengine)
 
-# Orthogonal Concerns
-Ürünün nasıl yaratıldığını değiştirmez, yukarıdaki 3 kategorinin her biriyle birleştirilebilir.
+Dikkat: kopyada neyin paylaşılacağına karar vermek gerekir (shallow / deep copy).
+
+### 2-) Supplier<T> / Strategy Pattern
+Factory'ye product'ın nasıl yaratılacağı verilir, factory onu çağırır.
+- Supplier<T> -> a stored function is called - functional paradigm way
+  - Supplier as field
+  - Supplier registry (Map)
+- Strategy Pattern -> kendi interface'in + sınıfları (WallCreator, BombedWallCreator)
+
+### 3-) Builder Pattern
+Product'ı yaratmak çok adım veya parametre gerektiriyorsa, factory onu içeride builder ile kurar ya da client'a ailesine uygun bir builder döner.
+
+### 4-) Singleton Pattern
+Genelde aile başına tek factory yeterli olduğu için, state tutmayan ConcreteFactory singleton yapılabilir.
+
+### 5-) Decorator / Proxy Pattern
+Factory, aynı arayüzü uygulayan başka bir factory ile sarılır; client değişmeden product'lara loglama, cache gibi davranışlar eklenir.
+
+### 6-) Bridge Pattern
+Factory, Bridge'in abstraction'ı ile ona uygun implementor'ı birlikte yaratır; client hangi implementor'ın seçildiğini bilmez.
+
+## Competition With Other Patterns/Mechanisms
+Aynı soruna farklı çözümlerdir: Abstract Factory yerine ne zaman seçilirler?
+
+### 1-) Factory Method
+Tek product varsa ve birlikte kullanılması gereken bir aile yoksa.
+
+### 2-) Prototype Pattern
+Kaynak nesne zaten client'ın elindeyse ve onun o anki halinin kopyası gerekiyorsa (kopyala-yapıştır, undo).
+
+### 3-) Builder Pattern
+Sorun hangi ailenin seçileceği değil, tek bir product'ın adım adım kurulmasıysa.
+
+### 4-) DI Container
+Product'lar uygulama açılırken bir kez yaratılıp enjekte edilecekse.
+
+Abstract Factory'nin kazandığı yer: birden fazla product birlikte ve uyumlu kullanılmak zorundaysa, aile de değişebiliyorsa.
+
+## Orthogonal Concerns
+Factory'nin mimarisini ve product'ın nasıl yaratıldığını değiştirmez, yukarıdakilerin her biriyle birleştirilebilir.
 
 ### Factory Interface Design
-#### Parameterized make(kind) -> 
-GoF Impl. (GoF'ta prototype ve class tabanlı factory'lerle anılır). make(kind) factory'nin dışarıya nasıl göründüğünü belirler, ürünün nasıl yaratıldığını değil, ve implementasyon şekli değişir:
-- Inheritance-based -> uses switch + new
-- Prototype-based -> uses switch + object copy
-- Function-reference-based ->uses switch / Map + supplier.get()
+##### Parameterized make(kind)
+Factory'nin dışarıya nasıl göründüğünü belirler, product'ın nasıl yaratıldığını değil. İçerisi yaratma şekline göre değişir:
+- new -> switch + new
+- Prototype -> switch / Map + object copy
+- Supplier / Strategy -> switch / Map + supplier.get() / creator.create()
 
 ### Factory Selection
 - Hard-coded -> new MotifWidgetFactory() (compile-time)
