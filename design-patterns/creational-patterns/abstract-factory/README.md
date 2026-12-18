@@ -6,50 +6,31 @@ Bu pattern ayrıca şu şekilde de bilinir : Kit
 
 # Implementations
 Abstract Factory Java dilinin özellikleri kullanarak ve diğer patternlar ile işbirliği yaptığında birçok farklı şekilde implement edilebilir. Yüzden fazla şekilde oluşturulabilir diyebiliriz.
-Ancak kabaca kaç farklı abstract factory oluşturulabileceği 3 ana kategoride ve 9 alt kategoride incelenebilir.
 
 ## 1-) Inheritance-based (a class creates the product)
-### Compile-time
-- 1.1 Classic (Factory Method) — GoF Impl. 1
-- 1.2 Parameterized make(kind) — GoF Impl. 3
-  (not: içi switch + new ise burada; Map tutuyorsa 2 ya da 3'e kayar)
-- 1.3 Enum
-### Runtime
-- 1.4 Reflection
-- 1.5 ServiceLoader / SPI (+ statik newInstance() lookup)
-- 1.6 DI container
+- 1.1 Classic (Factory Method) — GoF Impl. uses Factory Method
+- 1.2 Enum
 
 ## 2-) Prototype-based (an existing object is cloned)
-- 2.1 Prototype as field — GoF Impl. 2
+- 2.1 Prototype as field — GoF Impl.
 - 2.2 Prototype registry
 
 ## 3-) Function-reference-based (a stored function is called)
-- 3.1 Supplier / lambda map
+- 3.1 Supplier as field
+- 3.2 Supplier registry (Map)
 
 # Orthogonal Concerns
 Ürünün nasıl yaratıldığını değiştirmez, yukarıdaki 3 kategorinin her biriyle birleştirilebilir.
 
+### Factory Interface Design
+#### Parameterized make(kind) -> 
+GoF Impl. (GoF'ta prototype ve class tabanlı factory'lerle anılır). make(kind) factory'nin dışarıya nasıl göründüğünü belirler, ürünün nasıl yaratıldığını değil, ve implementasyon şekli değişir:
+- Inheritance-based -> uses switch + new
+- Prototype-based -> uses switch + object copy
+- Function-reference-based ->uses switch / Map + supplier.get()
+
 ### Factory Selection
-- Config, statik newInstance()
-- ServiceLoader / SPI
-- DI container
-
-### Factory Instance Management
-- Tek örnek: singleton — GoF Impl. 1
-- Aile başına bir örnek: multiton / enum
-- Çok örnek: factory state taşıyorsa (örn. JDBC Connection)
-- Scope başına örnek: ThreadLocal, DI scope
-- Lazy / eager, thread-safety
-
-### Family Safety
-- Compile-time: generics (aileler karışmaz), enum / sealed interface (aile kümesi sabittir)
-- Runtime: enum family tag, provider kontrolü (örn. ProviderMismatchException)
-
-### Product Management
-- Lifecycle: yeni / cache / pool
-- Kapatma sorumluluğu: client (AutoCloseable) veya container
-- Desteklenmeyen ürün: exception (örn. SQLFeatureNotSupportedException), Optional, Null Object
-
-### API Evolution & Encapsulation
-- Yeni ürün tipi eklemek: default metot, abstract class
-- Somut sınıfları gizlemek: package-private, JPMS
+- Hard-coded -> new MotifWidgetFactory() (compile-time)
+- Config + reflection -> Class.forName(...) (runtime)
+- ServiceLoader / SPI -> internally uses reflection (runtime)
+- DI container (genelde runtime)

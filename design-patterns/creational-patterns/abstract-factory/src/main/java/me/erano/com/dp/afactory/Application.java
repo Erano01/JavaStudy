@@ -1,22 +1,36 @@
 package me.erano.com.dp.afactory;
 
+import java.util.Arrays;
+import java.util.List;
+
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
 import org.w3c.dom.Document;
 
-import me.erano.com.dp.afactory.jdbc.UserRepository;
-import me.erano.com.dp.afactory.jms.ActiveMQConnectionFactory;
-import me.erano.com.dp.afactory.jms.MQConnectionFactory;
-import me.erano.com.dp.afactory.jms.OrderMessaging;
-import me.erano.com.dp.afactory.gof.maze.BombedMazeFactory;
-import me.erano.com.dp.afactory.gof.maze.EnchantedMazeFactory;
-import me.erano.com.dp.afactory.gof.maze.MazeFactory;
-import me.erano.com.dp.afactory.gof.maze.MazeGame;
-import me.erano.com.dp.afactory.gof.widget.Client;
-import me.erano.com.dp.afactory.gof.widget.factories.MotifWidgetFactory;
-import me.erano.com.dp.afactory.gof.widget.factories.PMWidgetFactory;
+import me.erano.com.dp.afactory.inheritance.jdbc.UserRepository;
+import me.erano.com.dp.afactory.inheritance.jms.ActiveMQConnectionFactory;
+import me.erano.com.dp.afactory.inheritance.jms.MQConnectionFactory;
+import me.erano.com.dp.afactory.inheritance.jms.OrderMessaging;
+import me.erano.com.dp.afactory.inheritance.gof.maze.BombedMazeFactory;
+import me.erano.com.dp.afactory.inheritance.gof.maze.EnchantedMazeFactory;
+import me.erano.com.dp.afactory.inheritance.gof.maze.MazeFactory;
+import me.erano.com.dp.afactory.inheritance.gof.maze.MazeGame;
+import me.erano.com.dp.afactory.inheritance.gof.widget.Client;
+import me.erano.com.dp.afactory.inheritance.gof.widget.factories.MotifWidgetFactory;
+import me.erano.com.dp.afactory.inheritance.gof.widget.factories.PMWidgetFactory;
+import me.erano.com.dp.afactory.inheritance.parameterized.androidappcompat.AppCompatDelegate;
+import me.erano.com.dp.afactory.inheritance.parameterized.androidappcompat.LayoutInflater;
+import me.erano.com.dp.afactory.inheritance.parameterized.androidappcompat.XmlElement;
+import me.erano.com.dp.afactory.inheritance.parameterized.androidappcompat.products.View;
+import me.erano.com.dp.afactory.inheritance.parameterized.emf.XmiLoader;
+import me.erano.com.dp.afactory.inheritance.parameterized.emf.factories.AuditedLibraryFactoryImpl;
+import me.erano.com.dp.afactory.inheritance.parameterized.emf.factories.EFactory;
+import me.erano.com.dp.afactory.inheritance.parameterized.emf.factories.LibraryFactoryImpl;
+import me.erano.com.dp.afactory.inheritance.parameterized.jdknio.FileInspector;
+import me.erano.com.dp.afactory.inheritance.parameterized.jdknio.factories.LinuxFileSystemProvider;
+import me.erano.com.dp.afactory.inheritance.parameterized.jdknio.factories.WindowsFileSystemProvider;
 
 public class Application {
 
@@ -25,6 +39,9 @@ public class Application {
 		gofMaze();
 		jdbc();
 		jms();
+		parameterizedAndroidAppCompat();
+		parameterizedJdkNio();
+		parameterizedEmf();
 		jdkDocumentBuilderFactory();
 	}
 
@@ -67,6 +84,41 @@ public class Application {
 		OrderMessaging ibmMq = new OrderMessaging(new MQConnectionFactory("QM1"));
 		ibmMq.send("{\"orderId\": 2}");
 		System.out.println("Received: " + ibmMq.receive());
+	}
+
+	// parameterized.androidappcompat -> Android AppCompat / Material, make(kind): kind = XML etiketinin adı
+	private static void parameterizedAndroidAppCompat() {
+		System.out.println("===== parameterized.androidappcompat =====");
+		List<XmlElement> layout = Arrays.asList(
+				new XmlElement("TextView", "Giriş yap"),
+				new XmlElement("CheckBox", "Beni hatırla"),
+				new XmlElement("Button", "Gönder"));
+
+		// Gerçekte bu değer theme'den okunur (viewInflaterClass).
+		// Sadece theme değişir, layout ve LayoutInflater kodu değişmez.
+		String factories = "me.erano.com.dp.afactory.inheritance.parameterized.androidappcompat.factories.";
+		for (String inflaterClass : Arrays.asList("AppCompatViewInflater", "MaterialComponentsViewInflater")) {
+			LayoutInflater inflater = new LayoutInflater(AppCompatDelegate.createViewInflater(factories + inflaterClass));
+			inflater.inflate(layout).forEach(View::draw);
+		}
+	}
+
+	// parameterized.jdknio -> java.nio.file.spi.FileSystemProvider, make(kind): kind = view'ın Class'ı
+	private static void parameterizedJdkNio() {
+		System.out.println("===== parameterized.jdknio =====");
+		// Gerçekte provider'ı JDK işletim sistemine göre seçer: FileSystems.getDefault().provider()
+		new FileInspector(new LinuxFileSystemProvider()).inspect("/home/erano/notes.txt");
+		new FileInspector(new WindowsFileSystemProvider()).inspect("C:/Users/erano/notes.txt");
+	}
+
+	// parameterized.emf -> Eclipse EMF (EFactory), make(kind): kind = EClass
+	private static void parameterizedEmf() {
+		System.out.println("===== parameterized.emf =====");
+		for (EFactory factory : Arrays.asList(new LibraryFactoryImpl(), new AuditedLibraryFactoryImpl())) {
+			XmiLoader loader = new XmiLoader(factory);
+			System.out.println(loader.load("Writer", "name", "Dostoyevski"));
+			System.out.println(loader.load("Book", "title", "Suç ve Ceza"));
+		}
 	}
 
 	// javax.xml.parsers.DocumentBuilderFactory -> JDK'dan bir örnek.
