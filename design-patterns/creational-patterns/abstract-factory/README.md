@@ -11,6 +11,8 @@ Factory tarafının yapısını (UML) değiştiren yollar:
 - 1.1 Classic — aile başına bir ConcreteFactory sınıfı (Factory Method kullanır)
 - 1.2 Enum — aile başına bir enum sabiti
 
+Dikkat: Enum ile yazılmış çok product'lı, tam bir Abstract Factory ekosistemde nadirdir. Çünkü Abstract Factory'nin asıl gücü yeni aile eklenebilmesidir, enum ise aile kümesini kapatır.
+
 ## Collaboration With Other Patterns/Mechanisms
 ### 1-) Prototype Pattern (an existing object is cloned)
 Factory'ye product'ın instance'i verilir, factory onu kopyalar.

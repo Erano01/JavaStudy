@@ -26,6 +26,8 @@ import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.AppCompa
 import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.LayoutInflater;
 import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.XmlElement;
 import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.products.View;
+import me.erano.com.dp.afactory.enums.guavacache.LocalCache;
+import me.erano.com.dp.afactory.enums.guavacache.factories.Strength;
 import me.erano.com.dp.afactory.prototype.gof.maze.MazePrototypeFactory;
 import me.erano.com.dp.afactory.prototype.jmonkeyengine.AssetPack;
 import me.erano.com.dp.afactory.prototype.jmonkeyengine.GameLevel;
@@ -39,6 +41,7 @@ public class Application {
 		jdbc();
 		jms();
 		parameterizedAndroidAppCompat();
+		enumsGuavaCache();
 		prototypeGofMaze();
 		prototypeJMonkeyEngine();
 		jdkDocumentBuilderFactory();
@@ -99,6 +102,22 @@ public class Application {
 		for (String inflaterClass : Arrays.asList("AppCompatViewInflater", "MaterialComponentsViewInflater")) {
 			LayoutInflater inflater = new LayoutInflater(AppCompatDelegate.createViewInflater(factories + inflaterClass));
 			inflater.inflate(layout).forEach(View::draw);
+		}
+	}
+
+	// enums.guavacache -> Guava Cache (LocalCache.Strength)
+	private static void enumsGuavaCache() {
+		System.out.println("===== enums.guavacache =====");
+		String value = new String("Ali");
+		String equalCopy = new String("Ali"); // equals() ile aynı, == ile farklı
+
+		// Sadece enum sabiti değişir, LocalCache kodu değişmez.
+		for (Strength strength : Strength.values()) {
+			LocalCache<Integer, String> cache = new LocalCache<>(strength);
+			cache.put(1, value);
+			System.out.println(strength + ": " + strength.referenceValue(value).getClass().getSimpleName()
+					+ ", same instance=" + cache.containsValue(value)
+					+ ", equal copy=" + cache.containsValue(equalCopy));
 		}
 	}
 
