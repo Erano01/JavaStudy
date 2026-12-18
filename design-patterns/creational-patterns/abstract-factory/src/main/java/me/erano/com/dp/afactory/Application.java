@@ -1,7 +1,9 @@
 package me.erano.com.dp.afactory;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -9,28 +11,25 @@ import javax.xml.parsers.ParserConfigurationException;
 
 import org.w3c.dom.Document;
 
-import me.erano.com.dp.afactory.inheritance.jdbc.UserRepository;
-import me.erano.com.dp.afactory.inheritance.jms.ActiveMQConnectionFactory;
-import me.erano.com.dp.afactory.inheritance.jms.MQConnectionFactory;
-import me.erano.com.dp.afactory.inheritance.jms.OrderMessaging;
-import me.erano.com.dp.afactory.inheritance.gof.maze.BombedMazeFactory;
-import me.erano.com.dp.afactory.inheritance.gof.maze.EnchantedMazeFactory;
-import me.erano.com.dp.afactory.inheritance.gof.maze.MazeFactory;
-import me.erano.com.dp.afactory.inheritance.gof.maze.MazeGame;
-import me.erano.com.dp.afactory.inheritance.gof.widget.Client;
-import me.erano.com.dp.afactory.inheritance.gof.widget.factories.MotifWidgetFactory;
-import me.erano.com.dp.afactory.inheritance.gof.widget.factories.PMWidgetFactory;
-import me.erano.com.dp.afactory.inheritance.parameterized.androidappcompat.AppCompatDelegate;
-import me.erano.com.dp.afactory.inheritance.parameterized.androidappcompat.LayoutInflater;
-import me.erano.com.dp.afactory.inheritance.parameterized.androidappcompat.XmlElement;
-import me.erano.com.dp.afactory.inheritance.parameterized.androidappcompat.products.View;
-import me.erano.com.dp.afactory.inheritance.parameterized.emf.XmiLoader;
-import me.erano.com.dp.afactory.inheritance.parameterized.emf.factories.AuditedLibraryFactoryImpl;
-import me.erano.com.dp.afactory.inheritance.parameterized.emf.factories.EFactory;
-import me.erano.com.dp.afactory.inheritance.parameterized.emf.factories.LibraryFactoryImpl;
-import me.erano.com.dp.afactory.inheritance.parameterized.jdknio.FileInspector;
-import me.erano.com.dp.afactory.inheritance.parameterized.jdknio.factories.LinuxFileSystemProvider;
-import me.erano.com.dp.afactory.inheritance.parameterized.jdknio.factories.WindowsFileSystemProvider;
+import me.erano.com.dp.afactory.classic.jdbc.UserRepository;
+import me.erano.com.dp.afactory.classic.jms.ActiveMQConnectionFactory;
+import me.erano.com.dp.afactory.classic.jms.MQConnectionFactory;
+import me.erano.com.dp.afactory.classic.jms.OrderMessaging;
+import me.erano.com.dp.afactory.classic.gof.maze.BombedMazeFactory;
+import me.erano.com.dp.afactory.classic.gof.maze.EnchantedMazeFactory;
+import me.erano.com.dp.afactory.classic.gof.maze.MazeFactory;
+import me.erano.com.dp.afactory.classic.gof.maze.MazeGame;
+import me.erano.com.dp.afactory.classic.gof.widget.Client;
+import me.erano.com.dp.afactory.classic.gof.widget.factories.MotifWidgetFactory;
+import me.erano.com.dp.afactory.classic.gof.widget.factories.PMWidgetFactory;
+import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.AppCompatDelegate;
+import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.LayoutInflater;
+import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.XmlElement;
+import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.products.View;
+import me.erano.com.dp.afactory.prototype.gof.maze.MazePrototypeFactory;
+import me.erano.com.dp.afactory.prototype.jmonkeyengine.AssetPack;
+import me.erano.com.dp.afactory.prototype.jmonkeyengine.GameLevel;
+import me.erano.com.dp.afactory.prototype.jmonkeyengine.factories.DesktopAssetManager;
 
 public class Application {
 
@@ -40,8 +39,8 @@ public class Application {
 		jdbc();
 		jms();
 		parameterizedAndroidAppCompat();
-		parameterizedJdkNio();
-		parameterizedEmf();
+		prototypeGofMaze();
+		prototypeJMonkeyEngine();
 		jdkDocumentBuilderFactory();
 	}
 
@@ -86,9 +85,9 @@ public class Application {
 		System.out.println("Received: " + ibmMq.receive());
 	}
 
-	// parameterized.androidappcompat -> Android AppCompat / Material, make(kind): kind = XML etiketinin adı
+	// classic.parameterized.androidappfactory -> Android AppCompat / Material, make(kind): kind = XML etiketinin adı
 	private static void parameterizedAndroidAppCompat() {
-		System.out.println("===== parameterized.androidappcompat =====");
+		System.out.println("===== classic.parameterized.androidappfactory =====");
 		List<XmlElement> layout = Arrays.asList(
 				new XmlElement("TextView", "Giriş yap"),
 				new XmlElement("CheckBox", "Beni hatırla"),
@@ -96,29 +95,56 @@ public class Application {
 
 		// Gerçekte bu değer theme'den okunur (viewInflaterClass).
 		// Sadece theme değişir, layout ve LayoutInflater kodu değişmez.
-		String factories = "me.erano.com.dp.afactory.inheritance.parameterized.androidappcompat.factories.";
+		String factories = "me.erano.com.dp.afactory.classic.parameterized.androidappfactory.factories.";
 		for (String inflaterClass : Arrays.asList("AppCompatViewInflater", "MaterialComponentsViewInflater")) {
 			LayoutInflater inflater = new LayoutInflater(AppCompatDelegate.createViewInflater(factories + inflaterClass));
 			inflater.inflate(layout).forEach(View::draw);
 		}
 	}
 
-	// parameterized.jdknio -> java.nio.file.spi.FileSystemProvider, make(kind): kind = view'ın Class'ı
-	private static void parameterizedJdkNio() {
-		System.out.println("===== parameterized.jdknio =====");
-		// Gerçekte provider'ı JDK işletim sistemine göre seçer: FileSystems.getDefault().provider()
-		new FileInspector(new LinuxFileSystemProvider()).inspect("/home/erano/notes.txt");
-		new FileInspector(new WindowsFileSystemProvider()).inspect("C:/Users/erano/notes.txt");
+	// prototype.gof.maze -> GoF Prototype, Sample Code (MazePrototypeFactory)
+	// Sınıf adları classic.gof.maze ile aynı olduğu için tam adlarıyla yazıldı.
+	private static void prototypeGofMaze() {
+		System.out.println("===== prototype.gof.maze =====");
+		me.erano.com.dp.afactory.prototype.gof.maze.MazeGame game = new me.erano.com.dp.afactory.prototype.gof.maze.MazeGame();
+
+		MazePrototypeFactory simple = new MazePrototypeFactory(
+				new me.erano.com.dp.afactory.prototype.gof.maze.Maze(),
+				new me.erano.com.dp.afactory.prototype.gof.maze.Wall(),
+				new me.erano.com.dp.afactory.prototype.gof.maze.Room(),
+				new me.erano.com.dp.afactory.prototype.gof.maze.Door());
+		MazePrototypeFactory bombed = new MazePrototypeFactory(
+				new me.erano.com.dp.afactory.prototype.gof.maze.Maze(),
+				new me.erano.com.dp.afactory.prototype.gof.maze.BombedWall(),
+				new me.erano.com.dp.afactory.prototype.gof.maze.RoomWithABomb(),
+				new me.erano.com.dp.afactory.prototype.gof.maze.Door());
+		MazePrototypeFactory enchanted = new MazePrototypeFactory(
+				new me.erano.com.dp.afactory.prototype.gof.maze.Maze(),
+				new me.erano.com.dp.afactory.prototype.gof.maze.Wall(),
+				new me.erano.com.dp.afactory.prototype.gof.maze.EnchantedRoom(new me.erano.com.dp.afactory.prototype.gof.maze.Spell()),
+				new me.erano.com.dp.afactory.prototype.gof.maze.DoorNeedingSpell());
+
+		System.out.println(game.createMaze(simple));
+		System.out.println(game.createMaze(bombed));
+		System.out.println(game.createMaze(enchanted));
 	}
 
-	// parameterized.emf -> Eclipse EMF (EFactory), make(kind): kind = EClass
-	private static void parameterizedEmf() {
-		System.out.println("===== parameterized.emf =====");
-		for (EFactory factory : Arrays.asList(new LibraryFactoryImpl(), new AuditedLibraryFactoryImpl())) {
-			XmiLoader loader = new XmiLoader(factory);
-			System.out.println(loader.load("Writer", "name", "Dostoyevski"));
-			System.out.println(loader.load("Book", "title", "Suç ve Ceza"));
-		}
+	// prototype.jmonkeyengine -> jMonkeyEngine AssetManager
+	private static void prototypeJMonkeyEngine() {
+		System.out.println("===== prototype.jmonkeyengine =====");
+		Map<String, String> forest = new HashMap<>();
+		forest.put("Materials/Ground.j3m", "grass");
+		forest.put("Models/Tree.j3o", "pine");
+		forest.put("Models/Rock.j3o", "mossy rock");
+
+		Map<String, String> desert = new HashMap<>();
+		desert.put("Materials/Ground.j3m", "sand");
+		desert.put("Models/Tree.j3o", "cactus");
+		desert.put("Models/Rock.j3o", "sandstone");
+
+		// Dosya adları aynı, sadece asset paketi değişir. GameLevel kodu değişmez.
+		new GameLevel(new DesktopAssetManager(new AssetPack("assets/forest", forest))).build();
+		new GameLevel(new DesktopAssetManager(new AssetPack("assets/desert", desert))).build();
 	}
 
 	// javax.xml.parsers.DocumentBuilderFactory -> JDK'dan bir örnek.

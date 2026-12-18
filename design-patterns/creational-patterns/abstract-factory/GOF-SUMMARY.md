@@ -86,3 +86,8 @@ Not:
 - yeni bir product tipi eklemek base factory ve gerçekleştirmelerinde değişikliklere gidilmesi anlamına gelir.
 - somut factoryler singleton olabilir eğer bir tanesinin sadece tek bir örneği olsun istiyorsan.
 - Client kodunu somut factory örneği ile sağlarız. Factoryler runtime da değişebilir.
+
+### Related Patterns
+// Prototype, Factory Method, Singleton
+Abstract Factory sınıfları genellikle factory methodlarla gerçekleştirilir (Factory Method (107)), ancak Prototype (117) kullanılarak da gerçekleştirilebilir.
+Concrete factory genellikle bir singleton'dır (Singleton (127)).
