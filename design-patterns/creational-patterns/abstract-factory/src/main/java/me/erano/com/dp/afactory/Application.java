@@ -87,6 +87,7 @@ public class Application {
 		singletonChronology();
 		builderGofMaze();
 		builderOpenTelemetry();
+		decoratorJdbc();
 		diContainerSpring();
 		jdkDocumentBuilderFactory();
 	}
@@ -351,6 +352,16 @@ public class Application {
 		checkoutService.checkout(250);
 		checkoutService.checkout(99.5);
 		sdkMeter.printMetrics();
+	}
+
+	// collaborations.decorator.jdbc -> P6Spy (ConnectionWrapper), classic.jdbc'nin üstüne SQL loglama ekler
+	// Sınıf adı classic.jdbc ile aynı olduğu için tam adıyla yazıldı.
+	private static void decoratorJdbc() {
+		System.out.println("===== collaborations.decorator.jdbc =====");
+
+		// classic.jdbc'den tek fark URL'deki "p6spy:". UserRepository ve sürücüler değişmez.
+		new me.erano.com.dp.afactory.collaborations.decorator.jdbc.UserRepository("jdbc:p6spy:postgresql://localhost:5432/app").save("Ali", "ali@example.com", 30, true);
+		new me.erano.com.dp.afactory.collaborations.decorator.jdbc.UserRepository("jdbc:p6spy:mysql://localhost:3306/app").save("O'Brien", "obrien@example.com", 42, false);
 	}
 
 	// competitions.dicontainer.spring -> Spring GenericApplicationContext.registerBean(Class, Supplier)
