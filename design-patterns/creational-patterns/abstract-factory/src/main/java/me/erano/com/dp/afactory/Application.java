@@ -13,10 +13,10 @@ import javax.xml.parsers.ParserConfigurationException;
 
 import org.w3c.dom.Document;
 
-import me.erano.com.dp.afactory.classic.jdbc.UserRepository;
-import me.erano.com.dp.afactory.classic.jms.ActiveMQConnectionFactory;
-import me.erano.com.dp.afactory.classic.jms.MQConnectionFactory;
-import me.erano.com.dp.afactory.classic.jms.OrderMessaging;
+import me.erano.com.dp.afactory.classic.javase.jdbc.UserRepository;
+import me.erano.com.dp.afactory.classic.jakarta.jms.ActiveMQConnectionFactory;
+import me.erano.com.dp.afactory.classic.jakarta.jms.MQConnectionFactory;
+import me.erano.com.dp.afactory.classic.jakarta.jms.OrderMessaging;
 import me.erano.com.dp.afactory.classic.gof.maze.factories.BombedMazeFactory;
 import me.erano.com.dp.afactory.classic.gof.maze.factories.EnchantedMazeFactory;
 import me.erano.com.dp.afactory.classic.gof.maze.factories.MazeFactory;
@@ -24,10 +24,10 @@ import me.erano.com.dp.afactory.classic.gof.maze.MazeGame;
 import me.erano.com.dp.afactory.classic.gof.widget.Client;
 import me.erano.com.dp.afactory.classic.gof.widget.factories.MotifWidgetFactory;
 import me.erano.com.dp.afactory.classic.gof.widget.factories.PMWidgetFactory;
-import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.AppCompatDelegate;
-import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.LayoutInflater;
-import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.XmlElement;
-import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.products.View;
+import me.erano.com.dp.afactory.classic.parameterized.android.appcompat.AppCompatDelegate;
+import me.erano.com.dp.afactory.classic.parameterized.android.appcompat.LayoutInflater;
+import me.erano.com.dp.afactory.classic.parameterized.android.appcompat.XmlElement;
+import me.erano.com.dp.afactory.classic.parameterized.android.appcompat.products.View;
 import me.erano.com.dp.afactory.enums.guavacache.LocalCache;
 import me.erano.com.dp.afactory.enums.guavacache.factories.Strength;
 import me.erano.com.dp.afactory.collaborations.bridge.awt.CounterWindow;
@@ -157,9 +157,9 @@ public class Application {
 		System.out.println("Received: " + ibmMq.receive());
 	}
 
-	// classic.parameterized.androidappfactory -> Android AppCompat / Material, make(kind): kind = XML etiketinin adı
+	// classic.parameterized.android.appcompat -> Android AppCompat / Material, make(kind): kind = XML etiketinin adı
 	private static void parameterizedAndroidAppCompat() {
-		System.out.println("===== classic.parameterized.androidappfactory =====");
+		System.out.println("===== classic.parameterized.android.appcompat =====");
 		List<XmlElement> layout = Arrays.asList(
 				new XmlElement("TextView", "Giriş yap"),
 				new XmlElement("CheckBox", "Beni hatırla"),
@@ -167,7 +167,7 @@ public class Application {
 
 		// Gerçekte bu değer theme'den okunur (viewInflaterClass).
 		// Sadece theme değişir, layout ve LayoutInflater kodu değişmez.
-		String factories = "me.erano.com.dp.afactory.classic.parameterized.androidappfactory.factories.";
+		String factories = "me.erano.com.dp.afactory.classic.parameterized.android.appcompat.factories.";
 		for (String inflaterClass : Arrays.asList("AppCompatViewInflater", "MaterialComponentsViewInflater")) {
 			LayoutInflater inflater = new LayoutInflater(AppCompatDelegate.createViewInflater(factories + inflaterClass));
 			inflater.inflate(layout).forEach(View::draw);
@@ -378,12 +378,12 @@ public class Application {
 		sdkMeter.printMetrics();
 	}
 
-	// collaborations.decorator.p6spy.jdbc -> P6Spy (ConnectionWrapper), classic.jdbc'nin üstüne SQL loglama ekler
-	// Sınıf adı classic.jdbc ile aynı olduğu için tam adıyla yazıldı.
+	// collaborations.decorator.p6spy.jdbc -> P6Spy (ConnectionWrapper), classic.javase.jdbc'nin üstüne SQL loglama ekler
+	// Sınıf adı classic.javase.jdbc ile aynı olduğu için tam adıyla yazıldı.
 	private static void decoratorP6SpyJdbc() {
 		System.out.println("===== collaborations.decorator.p6spy.jdbc =====");
 
-		// classic.jdbc'den tek fark URL'deki "p6spy:". UserRepository ve sürücüler değişmez.
+		// classic.javase.jdbc'den tek fark URL'deki "p6spy:". UserRepository ve sürücüler değişmez.
 		new me.erano.com.dp.afactory.collaborations.decorator.p6spy.jdbc.UserRepository("jdbc:p6spy:postgresql://localhost:5432/app").save("Ali", "ali@example.com", 30, true);
 		new me.erano.com.dp.afactory.collaborations.decorator.p6spy.jdbc.UserRepository("jdbc:p6spy:mysql://localhost:3306/app").save("O'Brien", "obrien@example.com", 42, false);
 	}
@@ -412,7 +412,7 @@ public class Application {
 	}
 
 	// collaborations.proxy.hikaricp.jdbc -> HikariCP (ProxyConnection), close() bağlantıyı havuza iade eder
-	// Bazı sınıf adları classic.jdbc ile aynı olduğu için tam adlarıyla yazıldı.
+	// Bazı sınıf adları classic.javase.jdbc ile aynı olduğu için tam adlarıyla yazıldı.
 	private static void proxyHikariCpJdbc() {
 		System.out.println("===== collaborations.proxy.hikaricp.jdbc =====");
 		try (HikariDataSource dataSource = new HikariDataSource("jdbc:postgresql://localhost:5432/app", 1)) {
@@ -448,7 +448,7 @@ public class Application {
 		userService.changeEmail("Ali", "ali@example.com");
 	}
 
-	// collaborations.proxy.spring.jms -> Spring CachingConnectionFactory, OrderMessaging classic.jms ile aynı
+	// collaborations.proxy.spring.jms -> Spring CachingConnectionFactory, OrderMessaging classic.jakarta.jms ile aynı
 	private static void proxySpringJms() {
 		System.out.println("===== collaborations.proxy.spring.jms =====");
 		CachingConnectionFactory connectionFactory = new CachingConnectionFactory(
