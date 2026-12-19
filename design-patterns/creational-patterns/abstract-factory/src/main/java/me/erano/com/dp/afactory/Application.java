@@ -1,5 +1,7 @@
 package me.erano.com.dp.afactory;
 
+import java.time.DateTimeException;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -28,10 +30,48 @@ import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.XmlEleme
 import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.products.View;
 import me.erano.com.dp.afactory.enums.guavacache.LocalCache;
 import me.erano.com.dp.afactory.enums.guavacache.factories.Strength;
+import me.erano.com.dp.afactory.collaborations.bridge.awt.CounterWindow;
+import me.erano.com.dp.afactory.collaborations.bridge.awt.factories.ComponentFactory;
+import me.erano.com.dp.afactory.collaborations.bridge.awt.factories.WToolkit;
+import me.erano.com.dp.afactory.collaborations.bridge.awt.factories.XToolkit;
+import me.erano.com.dp.afactory.collaborations.bridge.jmonkeyengine.ShadowScene;
+import me.erano.com.dp.afactory.collaborations.bridge.jmonkeyengine.factories.JmeContext;
+import me.erano.com.dp.afactory.collaborations.bridge.jmonkeyengine.factories.LwjglContext;
+import me.erano.com.dp.afactory.collaborations.bridge.jmonkeyengine.factories.OGLESContext;
+import me.erano.com.dp.afactory.collaborations.builder.gof.maze.builders.StandardMazeBuilder;
+import me.erano.com.dp.afactory.collaborations.builder.opentelemetry.CheckoutService;
+import me.erano.com.dp.afactory.collaborations.builder.opentelemetry.factories.DefaultMeter;
+import me.erano.com.dp.afactory.collaborations.builder.opentelemetry.factories.SdkMeter;
 import me.erano.com.dp.afactory.collaborations.prototype.gof.maze.factories.MazePrototypeFactory;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.AssetPack;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.GameLevel;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.factories.DesktopAssetManager;
+import me.erano.com.dp.afactory.collaborations.proxy.hikaricp.jdbc.HikariDataSource;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jdbc.DriverManagerDataSource;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jdbc.LazyConnectionDataSourceProxy;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jdbc.UserService;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jms.CachingConnectionFactory;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.EclipseLinkEntityManagerFactory;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.EntityManagerFactory;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.HibernateEntityManagerFactory;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.SharedEntityManagerCreator;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.TransactionTemplate;
+import me.erano.com.dp.afactory.collaborations.singleton.chronology.Subscription;
+import me.erano.com.dp.afactory.collaborations.singleton.chronology.factories.Chronology;
+import me.erano.com.dp.afactory.collaborations.singleton.chronology.factories.IsoChronology;
+import me.erano.com.dp.afactory.collaborations.singleton.chronology.factories.ThaiBuddhistChronology;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.BombedWallCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.DoorNeedingSpellCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.EnchantedRoomCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.RoomWithABombCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.StandardDoorCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.StandardRoomCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.StandardWallCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.factories.MazeStrategyFactory;
+import me.erano.com.dp.afactory.collaborations.strategy.swing.SettingsDialog;
+import me.erano.com.dp.afactory.collaborations.strategy.swing.factories.LookAndFeel;
+import me.erano.com.dp.afactory.collaborations.strategy.swing.factories.MetalLookAndFeel;
+import me.erano.com.dp.afactory.collaborations.strategy.swing.factories.MotifLookAndFeel;
 import me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.factories.MazeSupplierFactory;
 import me.erano.com.dp.afactory.collaborations.supplier.field.paper.velocity.ConnectionManager;
 import me.erano.com.dp.afactory.collaborations.supplier.field.paper.velocity.factories.TransportType;
@@ -59,6 +99,19 @@ public class Application {
 		supplierFieldGofMaze();
 		supplierFieldVelocity();
 		supplierRegistryVelocity();
+		strategyGofMaze();
+		strategySwing();
+		singletonGofMaze();
+		singletonChronology();
+		builderGofMaze();
+		builderOpenTelemetry();
+		decoratorP6SpyJdbc();
+		bridgeAwt();
+		bridgeJMonkeyEngine();
+		proxyHikariCpJdbc();
+		proxySpringJdbc();
+		proxySpringJms();
+		proxySpringJpa();
 		diContainerSpring();
 		jdkDocumentBuilderFactory();
 	}
@@ -242,6 +295,197 @@ public class Application {
 		System.out.println("STATUS    0x00 -> " + decoder.decode(0x00, ""));
 		System.out.println("STATUS    0x01 -> " + decoder.decode(0x01, "42"));
 		System.out.println("STATUS    0x7F -> " + decoder.decode(0x7F, "?"));
+	}
+
+	// collaborations.strategy.gof.maze -> GoF Maze'in Strategy hali, supplier.field.gof.maze ile karşılaştır
+	private static void strategyGofMaze() {
+		System.out.println("===== collaborations.strategy.gof.maze =====");
+		me.erano.com.dp.afactory.collaborations.strategy.gof.maze.MazeGame game = new me.erano.com.dp.afactory.collaborations.strategy.gof.maze.MazeGame();
+
+		MazeStrategyFactory simple = new MazeStrategyFactory(
+				new StandardWallCreator(), new StandardRoomCreator(), new StandardDoorCreator());
+		MazeStrategyFactory bombed = new MazeStrategyFactory(
+				new BombedWallCreator(), new RoomWithABombCreator(), new StandardDoorCreator());
+		MazeStrategyFactory enchanted = new MazeStrategyFactory(
+				new StandardWallCreator(), new EnchantedRoomCreator(), new DoorNeedingSpellCreator());
+
+		System.out.println(game.createMaze(simple));
+		System.out.println(game.createMaze(bombed));
+		System.out.println(game.createMaze(enchanted));
+	}
+
+	// collaborations.strategy.swing -> JDK Swing (UIDefaults.LazyValue / ActiveValue)
+	private static void strategySwing() {
+		System.out.println("===== collaborations.strategy.swing =====");
+
+		// Gerçekte UIManager.setLookAndFeel(...) ile seçilir.
+		// Sadece LookAndFeel değişir, SettingsDialog kodu değişmez.
+		for (LookAndFeel lookAndFeel : Arrays.asList(new MetalLookAndFeel(), new MotifLookAndFeel())) {
+			new SettingsDialog(lookAndFeel.getDefaults()).show();
+		}
+	}
+
+	// collaborations.singleton.gof.maze -> GoF Singleton, uygulama genelinde tek factory
+	// Aileyi değiştirmek için program MAZESTYLE=bombed veya MAZESTYLE=enchanted ile başlatılır.
+	private static void singletonGofMaze() {
+		System.out.println("===== collaborations.singleton.gof.maze =====");
+		me.erano.com.dp.afactory.collaborations.singleton.gof.maze.factories.MazeFactory factory = me.erano.com.dp.afactory.collaborations.singleton.gof.maze.factories.MazeFactory.instance();
+		System.out.println(new me.erano.com.dp.afactory.collaborations.singleton.gof.maze.MazeGame().createMaze(factory));
+		System.out.println("same factory=" + (factory == me.erano.com.dp.afactory.collaborations.singleton.gof.maze.factories.MazeFactory.instance())
+				+ ", same wall=" + (factory.makeWall() == factory.makeWall()));
+	}
+
+	// collaborations.singleton.chronology -> java.time.chrono.Chronology, aile başına bir singleton
+	private static void singletonChronology() {
+		System.out.println("===== collaborations.singleton.chronology =====");
+		LocalDate start = LocalDate.of(2026, 12, 19);
+
+		// Sadece Chronology değişir, Subscription kodu değişmez.
+		for (Chronology chronology : Arrays.asList(IsoChronology.INSTANCE, ThaiBuddhistChronology.INSTANCE)) {
+			new Subscription(chronology).printRenewal(start);
+		}
+
+		// Farklı ailelerin product'ları karıştırılırsa hata alınır.
+		try {
+			IsoChronology.INSTANCE.date(start).plus(ThaiBuddhistChronology.INSTANCE.period(0, 1, 0));
+		} catch (DateTimeException e) {
+			System.out.println(e.getMessage());
+		}
+	}
+
+	// collaborations.builder.gof.maze -> GoF MazeBuilder, parçalarını MazeFactory'den alır
+	private static void builderGofMaze() {
+		System.out.println("===== collaborations.builder.gof.maze =====");
+		me.erano.com.dp.afactory.collaborations.builder.gof.maze.MazeGame game = new me.erano.com.dp.afactory.collaborations.builder.gof.maze.MazeGame();
+
+		// Builder aynı kalır, sadece factory değişir.
+		System.out.println(game.createMaze(new StandardMazeBuilder(new me.erano.com.dp.afactory.collaborations.builder.gof.maze.factories.MazeFactory())));
+		System.out.println(game.createMaze(new StandardMazeBuilder(new me.erano.com.dp.afactory.collaborations.builder.gof.maze.factories.BombedMazeFactory())));
+		System.out.println(game.createMaze(new StandardMazeBuilder(new me.erano.com.dp.afactory.collaborations.builder.gof.maze.factories.EnchantedMazeFactory())));
+	}
+
+	// collaborations.builder.opentelemetry -> OpenTelemetry Meter, factory ailesine uygun builder döner
+	private static void builderOpenTelemetry() {
+		System.out.println("===== collaborations.builder.opentelemetry =====");
+
+		// SDK kurulu değil: aynı kod çalışır, hiçbir şey ölçülmez.
+		new CheckoutService(DefaultMeter.INSTANCE).checkout(100);
+
+		SdkMeter sdkMeter = new SdkMeter();
+		CheckoutService checkoutService = new CheckoutService(sdkMeter);
+		checkoutService.checkout(250);
+		checkoutService.checkout(99.5);
+		sdkMeter.printMetrics();
+	}
+
+	// collaborations.decorator.p6spy.jdbc -> P6Spy (ConnectionWrapper), classic.jdbc'nin üstüne SQL loglama ekler
+	// Sınıf adı classic.jdbc ile aynı olduğu için tam adıyla yazıldı.
+	private static void decoratorP6SpyJdbc() {
+		System.out.println("===== collaborations.decorator.p6spy.jdbc =====");
+
+		// classic.jdbc'den tek fark URL'deki "p6spy:". UserRepository ve sürücüler değişmez.
+		new me.erano.com.dp.afactory.collaborations.decorator.p6spy.jdbc.UserRepository("jdbc:p6spy:postgresql://localhost:5432/app").save("Ali", "ali@example.com", 30, true);
+		new me.erano.com.dp.afactory.collaborations.decorator.p6spy.jdbc.UserRepository("jdbc:p6spy:mysql://localhost:3306/app").save("O'Brien", "obrien@example.com", 42, false);
+	}
+
+	// collaborations.bridge.awt -> java.awt (Component / ComponentPeer), peer'ları ComponentFactory yaratır
+	private static void bridgeAwt() {
+		System.out.println("===== collaborations.bridge.awt =====");
+
+		// Gerçekte platforma göre otomatik seçilir (Toolkit.getDefaultToolkit()).
+		// Sadece toolkit değişir, CounterWindow ve component'ler değişmez.
+		for (ComponentFactory toolkit : Arrays.asList(new XToolkit(), new WToolkit())) {
+			CounterWindow window = new CounterWindow();
+			window.show(toolkit);
+			window.clickButton();
+		}
+	}
+
+	// collaborations.bridge.jmonkeyengine -> jMonkeyEngine (GLRenderer / GL, GLFbo), parçaları JmeContext seçer
+	private static void bridgeJMonkeyEngine() {
+		System.out.println("===== collaborations.bridge.jmonkeyengine =====");
+
+		// Sadece context değişir, ShadowScene ve GLRenderer değişmez.
+		for (JmeContext context : Arrays.asList(new LwjglContext(), new OGLESContext())) {
+			new ShadowScene(context.getRenderer()).render();
+		}
+	}
+
+	// collaborations.proxy.hikaricp.jdbc -> HikariCP (ProxyConnection), close() bağlantıyı havuza iade eder
+	// Bazı sınıf adları classic.jdbc ile aynı olduğu için tam adlarıyla yazıldı.
+	private static void proxyHikariCpJdbc() {
+		System.out.println("===== collaborations.proxy.hikaricp.jdbc =====");
+		try (HikariDataSource dataSource = new HikariDataSource("jdbc:postgresql://localhost:5432/app", 1)) {
+			// İki kayıt, tek fiziksel bağlantı: "connected" bir kez yazılır.
+			me.erano.com.dp.afactory.collaborations.proxy.hikaricp.jdbc.UserRepository repository = new me.erano.com.dp.afactory.collaborations.proxy.hikaricp.jdbc.UserRepository(dataSource);
+			repository.save("Ali", "ali@example.com", 30, true);
+			repository.save("Ayşe", "ayse@example.com", 28, true);
+
+			// İade edilen bağlantının statement'ı artık kullanılamaz.
+			me.erano.com.dp.afactory.collaborations.proxy.hikaricp.jdbc.factories.Connection connection = dataSource.getConnection();
+			me.erano.com.dp.afactory.collaborations.proxy.hikaricp.jdbc.products.statement.PreparedStatement statement = connection.prepareStatement("DELETE FROM users");
+			connection.close();
+			try {
+				statement.executeUpdate();
+			} catch (IllegalStateException e) {
+				System.out.println(e.getMessage());
+			}
+		}
+	}
+
+	// collaborations.proxy.spring.jdbc -> Spring LazyConnectionDataSourceProxy, bağlantı ilk kullanımda açılır
+	private static void proxySpringJdbc() {
+		System.out.println("===== collaborations.proxy.spring.jdbc =====");
+		DriverManagerDataSource dataSource = new DriverManagerDataSource("jdbc:postgresql://localhost:5432/app");
+
+		System.out.println("-- without proxy");
+		new UserService(dataSource).changeEmail("Ali", "invalid");
+
+		// Geçersiz istekte bağlantı hiç açılmaz.
+		System.out.println("-- with proxy");
+		UserService userService = new UserService(new LazyConnectionDataSourceProxy(dataSource));
+		userService.changeEmail("Ali", "invalid");
+		userService.changeEmail("Ali", "ali@example.com");
+	}
+
+	// collaborations.proxy.spring.jms -> Spring CachingConnectionFactory, OrderMessaging classic.jms ile aynı
+	private static void proxySpringJms() {
+		System.out.println("===== collaborations.proxy.spring.jms =====");
+		CachingConnectionFactory connectionFactory = new CachingConnectionFactory(
+				new me.erano.com.dp.afactory.collaborations.proxy.spring.jms.ActiveMQConnectionFactory("tcp://localhost:61616"));
+
+		// Üç işlem de aynı Session'ı, iki gönderim aynı producer'ı kullanır (mesaj ID'si 1, 2 diye artar).
+		me.erano.com.dp.afactory.collaborations.proxy.spring.jms.OrderMessaging messaging = new me.erano.com.dp.afactory.collaborations.proxy.spring.jms.OrderMessaging(connectionFactory);
+		messaging.send("{\"orderId\": 1}");
+		messaging.send("{\"orderId\": 2}");
+		System.out.println("Received: " + messaging.receive());
+		connectionFactory.destroy();
+	}
+
+	// collaborations.proxy.spring.jpa -> Spring SharedEntityManagerCreator (@PersistenceContext)
+	private static void proxySpringJpa() {
+		System.out.println("===== collaborations.proxy.spring.jpa =====");
+		for (EntityManagerFactory entityManagerFactory : Arrays.asList(
+				new HibernateEntityManagerFactory(), new EclipseLinkEntityManagerFactory())) {
+			// Repository tek, ama her transaction'da başka bir EntityManager kullanır.
+			me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.UserRepository repository = new me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.UserRepository(
+					SharedEntityManagerCreator.createSharedEntityManager(entityManagerFactory));
+			TransactionTemplate transactionTemplate = new TransactionTemplate(entityManagerFactory);
+
+			transactionTemplate.execute(() -> {
+				repository.save("Ali");
+				repository.count();
+			});
+			transactionTemplate.execute(() -> repository.save("Ayşe"));
+
+			// Transaction dışında okuma yapılabilir, yazma yapılamaz.
+			repository.count();
+			try {
+				repository.save("Can");
+			} catch (IllegalStateException e) {
+				System.out.println(e.getMessage());
+			}
+		}
 	}
 
 	// competitions.dicontainer.spring -> Spring GenericApplicationContext.registerBean(Class, Supplier)
