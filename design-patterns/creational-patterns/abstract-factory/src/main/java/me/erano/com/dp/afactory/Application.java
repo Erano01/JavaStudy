@@ -1,6 +1,8 @@
 package me.erano.com.dp.afactory;
 
+import java.net.URI;
 import java.time.DateTimeException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -77,6 +79,7 @@ import me.erano.com.dp.afactory.collaborations.supplier.field.paper.velocity.Con
 import me.erano.com.dp.afactory.collaborations.supplier.field.paper.velocity.factories.TransportType;
 import me.erano.com.dp.afactory.collaborations.supplier.registry.paper.velocity.MinecraftDecoder;
 import me.erano.com.dp.afactory.collaborations.supplier.registry.paper.velocity.factories.StateRegistry;
+import me.erano.com.dp.afactory.competitions.builder.javase.httpclient.HttpRequest;
 import me.erano.com.dp.afactory.competitions.dicontainer.spring.InvoiceService;
 import me.erano.com.dp.afactory.competitions.dicontainer.spring.config.ApplicationContextInitializer;
 import me.erano.com.dp.afactory.competitions.dicontainer.spring.config.AwsConfig;
@@ -84,6 +87,11 @@ import me.erano.com.dp.afactory.competitions.dicontainer.spring.config.LocalConf
 import me.erano.com.dp.afactory.competitions.dicontainer.spring.container.GenericApplicationContext;
 import me.erano.com.dp.afactory.competitions.dicontainer.spring.products.FileStorage;
 import me.erano.com.dp.afactory.competitions.dicontainer.spring.products.MessageQueue;
+import me.erano.com.dp.afactory.competitions.factorymethod.javase.collections.ArrayList;
+import me.erano.com.dp.afactory.competitions.factorymethod.javase.collections.LinkedList;
+import me.erano.com.dp.afactory.competitions.prototype.apache.poi.CellStyle;
+import me.erano.com.dp.afactory.competitions.prototype.apache.poi.XSSFSheet;
+import me.erano.com.dp.afactory.competitions.prototype.apache.poi.XSSFWorkbook;
 
 public class Application {
 
@@ -112,6 +120,9 @@ public class Application {
 		proxySpringJdbc();
 		proxySpringJms();
 		proxySpringJpa();
+		factoryMethodCollections();
+		prototypeApachePoi();
+		builderHttpClient();
 		diContainerSpring();
 		jdkDocumentBuilderFactory();
 	}
@@ -485,6 +496,56 @@ public class Application {
 			} catch (IllegalStateException e) {
 				System.out.println(e.getMessage());
 			}
+		}
+	}
+
+	// competitions.factorymethod.javase.collections -> java.util, Collection.iterator()
+	private static void factoryMethodCollections() {
+		System.out.println("===== competitions.factorymethod.javase.collections =====");
+		ArrayList<String> arrayList = new ArrayList<>();
+		LinkedList<String> linkedList = new LinkedList<>();
+		for (String name : Arrays.asList("Ali", "Ayşe", "Can")) {
+			arrayList.add(name);
+			linkedList.add(name);
+		}
+		System.out.println(arrayList.iterator().getClass().getSimpleName() + " " + arrayList + " " + arrayList.contains("Can"));
+		System.out.println(linkedList.iterator().getClass().getSimpleName() + " " + linkedList + " " + linkedList.contains("Can"));
+	}
+
+	// competitions.prototype.apache.poi -> Apache POI, XSSFWorkbook.cloneSheet()
+	private static void prototypeApachePoi() {
+		System.out.println("===== competitions.prototype.apache.poi =====");
+		XSSFWorkbook workbook = new XSSFWorkbook();
+		CellStyle currency = new CellStyle("%.0f TL");
+
+		// Bu değerleri kullanıcı girdi, hiçbir factory bilemez.
+		XSSFSheet january = workbook.createSheet("Ocak");
+		january.createCell("A1", 12000, currency);
+		january.createCell("A2", 3500, currency);
+
+		XSSFSheet february = workbook.cloneSheet(0, "Şubat");
+		february.getCell("A2").setCellValue(4100);
+
+		System.out.println(january);
+		System.out.println(february);
+	}
+
+	// competitions.builder.javase.httpclient -> JDK java.net.http.HttpRequest
+	private static void builderHttpClient() {
+		System.out.println("===== competitions.builder.javase.httpclient =====");
+		System.out.println(HttpRequest.newBuilder()
+				.uri(URI.create("https://api.example.com/users"))
+				.build());
+		System.out.println(HttpRequest.newBuilder()
+				.uri(URI.create("https://api.example.com/users"))
+				.header("Content-Type", "application/json")
+				.timeout(Duration.ofSeconds(5))
+				.POST("{\"name\": \"Ali\"}")
+				.build());
+		try {
+			HttpRequest.newBuilder().GET().build();
+		} catch (IllegalStateException e) {
+			System.out.println(e.getMessage());
 		}
 	}
 
