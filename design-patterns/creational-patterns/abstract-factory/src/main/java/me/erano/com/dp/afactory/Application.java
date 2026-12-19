@@ -15,9 +15,9 @@ import me.erano.com.dp.afactory.classic.jdbc.UserRepository;
 import me.erano.com.dp.afactory.classic.jms.ActiveMQConnectionFactory;
 import me.erano.com.dp.afactory.classic.jms.MQConnectionFactory;
 import me.erano.com.dp.afactory.classic.jms.OrderMessaging;
-import me.erano.com.dp.afactory.classic.gof.maze.BombedMazeFactory;
-import me.erano.com.dp.afactory.classic.gof.maze.EnchantedMazeFactory;
-import me.erano.com.dp.afactory.classic.gof.maze.MazeFactory;
+import me.erano.com.dp.afactory.classic.gof.maze.factories.BombedMazeFactory;
+import me.erano.com.dp.afactory.classic.gof.maze.factories.EnchantedMazeFactory;
+import me.erano.com.dp.afactory.classic.gof.maze.factories.MazeFactory;
 import me.erano.com.dp.afactory.classic.gof.maze.MazeGame;
 import me.erano.com.dp.afactory.classic.gof.widget.Client;
 import me.erano.com.dp.afactory.classic.gof.widget.factories.MotifWidgetFactory;
@@ -28,10 +28,22 @@ import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.XmlEleme
 import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.products.View;
 import me.erano.com.dp.afactory.enums.guavacache.LocalCache;
 import me.erano.com.dp.afactory.enums.guavacache.factories.Strength;
-import me.erano.com.dp.afactory.collaborations.prototype.gof.maze.MazePrototypeFactory;
+import me.erano.com.dp.afactory.collaborations.prototype.gof.maze.factories.MazePrototypeFactory;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.AssetPack;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.GameLevel;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.factories.DesktopAssetManager;
+import me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.factories.MazeSupplierFactory;
+import me.erano.com.dp.afactory.collaborations.supplier.field.paper.velocity.ConnectionManager;
+import me.erano.com.dp.afactory.collaborations.supplier.field.paper.velocity.factories.TransportType;
+import me.erano.com.dp.afactory.collaborations.supplier.registry.paper.velocity.MinecraftDecoder;
+import me.erano.com.dp.afactory.collaborations.supplier.registry.paper.velocity.factories.StateRegistry;
+import me.erano.com.dp.afactory.competitions.dicontainer.spring.InvoiceService;
+import me.erano.com.dp.afactory.competitions.dicontainer.spring.config.ApplicationContextInitializer;
+import me.erano.com.dp.afactory.competitions.dicontainer.spring.config.AwsConfig;
+import me.erano.com.dp.afactory.competitions.dicontainer.spring.config.LocalConfig;
+import me.erano.com.dp.afactory.competitions.dicontainer.spring.container.GenericApplicationContext;
+import me.erano.com.dp.afactory.competitions.dicontainer.spring.products.FileStorage;
+import me.erano.com.dp.afactory.competitions.dicontainer.spring.products.MessageQueue;
 
 public class Application {
 
@@ -44,6 +56,10 @@ public class Application {
 		enumsGuavaCache();
 		prototypeGofMaze();
 		prototypeJMonkeyEngine();
+		supplierFieldGofMaze();
+		supplierFieldVelocity();
+		supplierRegistryVelocity();
+		diContainerSpring();
 		jdkDocumentBuilderFactory();
 	}
 
@@ -128,20 +144,20 @@ public class Application {
 		me.erano.com.dp.afactory.collaborations.prototype.gof.maze.MazeGame game = new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.MazeGame();
 
 		MazePrototypeFactory simple = new MazePrototypeFactory(
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Maze(),
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Wall(),
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Room(),
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Door());
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.Maze(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.Wall(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.Room(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.Door());
 		MazePrototypeFactory bombed = new MazePrototypeFactory(
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Maze(),
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.BombedWall(),
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.RoomWithABomb(),
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Door());
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.Maze(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.BombedWall(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.RoomWithABomb(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.Door());
 		MazePrototypeFactory enchanted = new MazePrototypeFactory(
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Maze(),
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Wall(),
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.EnchantedRoom(new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.Spell()),
-				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.DoorNeedingSpell());
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.Maze(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.Wall(),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.EnchantedRoom(new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.Spell()),
+				new me.erano.com.dp.afactory.collaborations.prototype.gof.maze.products.DoorNeedingSpell());
 
 		System.out.println(game.createMaze(simple));
 		System.out.println(game.createMaze(bombed));
@@ -164,6 +180,85 @@ public class Application {
 		// Dosya adları aynı, sadece asset paketi değişir. GameLevel kodu değişmez.
 		new GameLevel(new DesktopAssetManager(new AssetPack("assets/forest", forest))).build();
 		new GameLevel(new DesktopAssetManager(new AssetPack("assets/desert", desert))).build();
+	}
+
+	// collaborations.supplier.field.gof.maze -> GoF Maze'in Supplier hali, prototype.gof.maze ile karşılaştır
+	// Sınıf adları classic.gof.maze ile aynı olduğu için tam adlarıyla yazıldı.
+	private static void supplierFieldGofMaze() {
+		System.out.println("===== collaborations.supplier.field.gof.maze =====");
+		me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.MazeGame game = new me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.MazeGame();
+
+		MazeSupplierFactory simple = new MazeSupplierFactory(
+				me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.Maze::new,
+				me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.Wall::new,
+				me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.Room::new,
+				me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.Door::new);
+		MazeSupplierFactory bombed = new MazeSupplierFactory(
+				me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.Maze::new,
+				me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.BombedWall::new,
+				me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.RoomWithABomb::new,
+				me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.Door::new);
+		// EnchantedRoom ayrıca Spell ister, constructor referansı yetmediği için lambda yazılır.
+		MazeSupplierFactory enchanted = new MazeSupplierFactory(
+				me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.Maze::new,
+				me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.Wall::new,
+				number -> new me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.EnchantedRoom(number, new me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.Spell()),
+				me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.products.DoorNeedingSpell::new);
+
+		System.out.println(game.createMaze(simple));
+		System.out.println(game.createMaze(bombed));
+		System.out.println(game.createMaze(enchanted));
+	}
+
+	// collaborations.supplier.field.paper.velocity -> PaperMC Velocity (TransportType)
+	private static void supplierFieldVelocity() {
+		System.out.println("===== collaborations.supplier.field.paper.velocity =====");
+		System.out.println("best transport: " + TransportType.bestType());
+
+		// Sadece TransportType değişir, ConnectionManager kodu değişmez.
+		for (TransportType transportType : Arrays.asList(TransportType.NIO, TransportType.EPOLL)) {
+			ConnectionManager connectionManager = new ConnectionManager(transportType);
+			connectionManager.bind(25565);
+			connectionManager.connect("lobby:25566");
+			connectionManager.connect("survival:25567");
+		}
+	}
+
+	// collaborations.supplier.registry.paper.velocity -> PaperMC Velocity (StateRegistry), make(kind): kind = paket id'si
+	private static void supplierRegistryVelocity() {
+		System.out.println("===== collaborations.supplier.registry.paper.velocity =====");
+		MinecraftDecoder decoder = new MinecraftDecoder();
+
+		// Üç aşamada da id 0x00, ama her seferinde farklı paket çıkar.
+		System.out.println("HANDSHAKE 0x00 -> " + decoder.decode(0x00, "LOGIN"));
+		decoder.setState(StateRegistry.LOGIN);
+		System.out.println("LOGIN     0x00 -> " + decoder.decode(0x00, "Ali"));
+		System.out.println("LOGIN     0x01 -> " + decoder.decode(0x01, "c2VjcmV0"));
+
+		// Sunucu listesini yenileyen başka bir oyuncu STATUS aşamasına geçer.
+		decoder = new MinecraftDecoder();
+		System.out.println("HANDSHAKE 0x00 -> " + decoder.decode(0x00, "STATUS"));
+		decoder.setState(StateRegistry.STATUS);
+		System.out.println("STATUS    0x00 -> " + decoder.decode(0x00, ""));
+		System.out.println("STATUS    0x01 -> " + decoder.decode(0x01, "42"));
+		System.out.println("STATUS    0x7F -> " + decoder.decode(0x7F, "?"));
+	}
+
+	// competitions.dicontainer.spring -> Spring GenericApplicationContext.registerBean(Class, Supplier)
+	private static void diContainerSpring() {
+		System.out.println("===== competitions.dicontainer.spring =====");
+
+		// Gerçekte aile config'den seçilir (spring.profiles.active).
+		// Sadece config değişir, InvoiceService kodu değişmez.
+		for (ApplicationContextInitializer config : Arrays.asList(new LocalConfig(), new AwsConfig())) {
+			GenericApplicationContext context = new GenericApplicationContext();
+			config.initialize(context);
+			context.registerBean(InvoiceService.class, () -> new InvoiceService(
+					context.getBean(FileStorage.class), context.getBean(MessageQueue.class)));
+			context.refresh();
+
+			context.getBean(InvoiceService.class).createInvoice(1);
+		}
 	}
 
 	// javax.xml.parsers.DocumentBuilderFactory -> JDK'dan bir örnek.
