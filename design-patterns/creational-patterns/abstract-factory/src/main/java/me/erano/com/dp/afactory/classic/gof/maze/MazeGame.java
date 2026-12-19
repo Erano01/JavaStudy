@@ -1,5 +1,11 @@
 package me.erano.com.dp.afactory.classic.gof.maze;
 
+import me.erano.com.dp.afactory.classic.gof.maze.factories.MazeFactory;
+import me.erano.com.dp.afactory.classic.gof.maze.products.Direction;
+import me.erano.com.dp.afactory.classic.gof.maze.products.Door;
+import me.erano.com.dp.afactory.classic.gof.maze.products.Maze;
+import me.erano.com.dp.afactory.classic.gof.maze.products.Room;
+
 // Client -> hangi somut sınıfların üretildiğini bilmez
 public class MazeGame {
 

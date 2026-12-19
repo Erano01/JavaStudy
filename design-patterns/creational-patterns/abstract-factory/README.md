@@ -24,8 +24,10 @@ Dikkat: kopyada neyin paylaşılacağına karar vermek gerekir (shallow / deep c
 ### 2-) Supplier<T> / Strategy Pattern
 Factory'ye product'ın nasıl yaratılacağı verilir, factory onu çağırır.
 - Supplier<T> -> a stored function is called - functional paradigm way
-  - Supplier as field
-  - Supplier registry (Map)
+  - Supplier as field -> her product için ayrı alan (örnek: collaborations.supplier.field.gof.maze, collaborations.supplier.field.paper.velocity)
+  - Supplier registry (Map) -> supplier'lar anahtarla seçilir (örnek: collaborations.supplier.registry.paper.velocity)
+
+  Hangisi: product'lar sabit ve imzaları farklıysa field, çeşit çok ve ortak bir tip varsa registry.
 - Strategy Pattern -> kendi interface'in + sınıfları (WallCreator, BombedWallCreator)
 
 ### 3-) Builder Pattern
@@ -53,7 +55,9 @@ Kaynak nesne zaten client'ın elindeyse ve onun o anki halinin kopyası gerekiyo
 Sorun hangi ailenin seçileceği değil, tek bir product'ın adım adım kurulmasıysa.
 
 ### 4-) DI Container
-Product'lar uygulama açılırken bir kez yaratılıp enjekte edilecekse.
+Product'lar uygulama açılırken bir kez yaratılıp enjekte edilecekse. (örnek: competitions.dicontainer.spring)
+
+Dikkat: container ailenin tutarlılığını denetlemez, farklı ailelerden bean'ler karışık kaydedilebilir. Her istekte yeni product gerekiyorsa da factory daha uygundur.
 
 Abstract Factory'nin kazandığı yer: birden fazla product birlikte ve uyumlu kullanılmak zorundaysa, aile de değişebiliyorsa.
 
