@@ -80,6 +80,9 @@ import me.erano.com.dp.afactory.collaborations.supplier.field.paper.velocity.fac
 import me.erano.com.dp.afactory.collaborations.supplier.registry.paper.velocity.MinecraftDecoder;
 import me.erano.com.dp.afactory.collaborations.supplier.registry.paper.velocity.factories.StateRegistry;
 import me.erano.com.dp.afactory.competitions.builder.javase.httpclient.HttpRequest;
+import me.erano.com.dp.afactory.competitions.builder.libgdx.model.ModelBuilder;
+import me.erano.com.dp.afactory.competitions.builder.paper.velocity.MaintenancePlugin;
+import me.erano.com.dp.afactory.competitions.builder.paper.velocity.ServerPing;
 import me.erano.com.dp.afactory.competitions.dicontainer.spring.InvoiceService;
 import me.erano.com.dp.afactory.competitions.dicontainer.spring.config.ApplicationContextInitializer;
 import me.erano.com.dp.afactory.competitions.dicontainer.spring.config.AwsConfig;
@@ -89,9 +92,18 @@ import me.erano.com.dp.afactory.competitions.dicontainer.spring.products.FileSto
 import me.erano.com.dp.afactory.competitions.dicontainer.spring.products.MessageQueue;
 import me.erano.com.dp.afactory.competitions.factorymethod.javase.collections.ArrayList;
 import me.erano.com.dp.afactory.competitions.factorymethod.javase.collections.LinkedList;
+import me.erano.com.dp.afactory.competitions.factorymethod.libgdx.pool.Bullet;
+import me.erano.com.dp.afactory.competitions.factorymethod.libgdx.pool.BulletPool;
+import me.erano.com.dp.afactory.competitions.factorymethod.libgdx.pool.ParticleEffect;
+import me.erano.com.dp.afactory.competitions.factorymethod.libgdx.pool.ParticleEffectPool;
+import me.erano.com.dp.afactory.competitions.factorymethod.paper.plugin.CraftServer;
+import me.erano.com.dp.afactory.competitions.factorymethod.paper.plugin.EconomyPlugin;
+import me.erano.com.dp.afactory.competitions.factorymethod.paper.plugin.FlatWorldPlugin;
 import me.erano.com.dp.afactory.competitions.prototype.apache.poi.CellStyle;
 import me.erano.com.dp.afactory.competitions.prototype.apache.poi.XSSFSheet;
 import me.erano.com.dp.afactory.competitions.prototype.apache.poi.XSSFWorkbook;
+import me.erano.com.dp.afactory.competitions.prototype.paper.itemstack.DuplicateCommand;
+import me.erano.com.dp.afactory.competitions.prototype.paper.itemstack.ItemStack;
 
 public class Application {
 
@@ -121,8 +133,13 @@ public class Application {
 		proxySpringJms();
 		proxySpringJpa();
 		factoryMethodCollections();
+		factoryMethodLibGdxPool();
+		factoryMethodPaperPlugin();
 		prototypeApachePoi();
+		prototypePaperItemStack();
 		builderHttpClient();
+		builderLibGdxModel();
+		builderVelocityServerPing();
 		diContainerSpring();
 		jdkDocumentBuilderFactory();
 	}
@@ -512,6 +529,33 @@ public class Application {
 		System.out.println(linkedList.iterator().getClass().getSimpleName() + " " + linkedList + " " + linkedList.contains("Can"));
 	}
 
+	// competitions.factorymethod.libgdx.pool -> libGDX, Pool.newObject()
+	private static void factoryMethodLibGdxPool() {
+		System.out.println("===== competitions.factorymethod.libgdx.pool =====");
+		BulletPool bullets = new BulletPool();
+		Bullet first = bullets.obtain();
+		first.fire(10);
+		System.out.println(first);
+		bullets.free(first);
+
+		// İkinci istekte yeni nesne yaratılmaz, aynı mermi sıfırlanmış olarak döner.
+		Bullet second = bullets.obtain();
+		System.out.println(second + ", same bullet=" + (first == second));
+
+		// Dosya bir kez okunur, iki efekt onun kopyasıdır.
+		ParticleEffectPool explosions = new ParticleEffectPool(new ParticleEffect("explosion.p"));
+		explosions.obtain();
+		explosions.obtain();
+	}
+
+	// competitions.factorymethod.paper.plugin -> Paper (Bukkit API), getDefaultWorldGenerator()
+	private static void factoryMethodPaperPlugin() {
+		System.out.println("===== competitions.factorymethod.paper.plugin =====");
+		CraftServer server = new CraftServer();
+		server.createWorld("world", new EconomyPlugin());
+		server.createWorld("creative", new FlatWorldPlugin());
+	}
+
 	// competitions.prototype.apache.poi -> Apache POI, XSSFWorkbook.cloneSheet()
 	private static void prototypeApachePoi() {
 		System.out.println("===== competitions.prototype.apache.poi =====");
@@ -528,6 +572,23 @@ public class Application {
 
 		System.out.println(january);
 		System.out.println(february);
+	}
+
+	// competitions.prototype.paper.itemstack -> Paper (Bukkit API), ItemStack.clone()
+	private static void prototypePaperItemStack() {
+		System.out.println("===== competitions.prototype.paper.itemstack =====");
+		ItemStack sword = new ItemStack("DIAMOND_SWORD");
+		sword.getItemMeta().setDisplayName("Ejder Kılıcı");
+		sword.getItemMeta().setDamage(120);
+		sword.getItemMeta().addEnchant("sharpness", 5);
+
+		List<ItemStack> inventory = new java.util.ArrayList<>();
+		inventory.add(sword);
+		ItemStack copy = new DuplicateCommand().execute(inventory, 0);
+
+		// Kopyaya eklenen büyü asıl kılıcı etkilemez.
+		copy.getItemMeta().addEnchant("looting", 3);
+		inventory.forEach(System.out::println);
 	}
 
 	// competitions.builder.javase.httpclient -> JDK java.net.http.HttpRequest
@@ -547,6 +608,38 @@ public class Application {
 		} catch (IllegalStateException e) {
 			System.out.println(e.getMessage());
 		}
+	}
+
+	// competitions.builder.libgdx.model -> libGDX, ModelBuilder
+	private static void builderLibGdxModel() {
+		System.out.println("===== competitions.builder.libgdx.model =====");
+		ModelBuilder modelBuilder = new ModelBuilder();
+		modelBuilder.begin();
+		modelBuilder.node();
+		modelBuilder.part("hull", "box", "green");
+		modelBuilder.part("tracks", "box", "black");
+		modelBuilder.node(); // taret ayrı döner, bu yüzden ayrı node
+		modelBuilder.part("barrel", "cylinder", "gray");
+		System.out.println(modelBuilder.end());
+
+		try {
+			modelBuilder.part("hull", "box", "green");
+		} catch (IllegalStateException e) {
+			System.out.println(e.getMessage());
+		}
+	}
+
+	// competitions.builder.paper.velocity -> PaperMC Velocity, ServerPing.Builder
+	private static void builderVelocityServerPing() {
+		System.out.println("===== competitions.builder.paper.velocity =====");
+		ServerPing ping = ServerPing.builder()
+				.version("Velocity 1.7.2-26.2")
+				.onlinePlayers(42)
+				.maximumPlayers(500)
+				.description("Hoş geldin")
+				.build();
+		System.out.println(ping);
+		System.out.println(new MaintenancePlugin().onProxyPing(ping));
 	}
 
 	// competitions.dicontainer.spring -> Spring GenericApplicationContext.registerBean(Class, Supplier)
