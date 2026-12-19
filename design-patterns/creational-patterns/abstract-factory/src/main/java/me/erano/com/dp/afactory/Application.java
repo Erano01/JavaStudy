@@ -46,6 +46,16 @@ import me.erano.com.dp.afactory.collaborations.prototype.gof.maze.factories.Maze
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.AssetPack;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.GameLevel;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.factories.DesktopAssetManager;
+import me.erano.com.dp.afactory.collaborations.proxy.hikaricp.jdbc.HikariDataSource;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jdbc.DriverManagerDataSource;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jdbc.LazyConnectionDataSourceProxy;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jdbc.UserService;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jms.CachingConnectionFactory;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.EclipseLinkEntityManagerFactory;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.EntityManagerFactory;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.HibernateEntityManagerFactory;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.SharedEntityManagerCreator;
+import me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.TransactionTemplate;
 import me.erano.com.dp.afactory.collaborations.singleton.chronology.Subscription;
 import me.erano.com.dp.afactory.collaborations.singleton.chronology.factories.Chronology;
 import me.erano.com.dp.afactory.collaborations.singleton.chronology.factories.IsoChronology;
@@ -95,9 +105,13 @@ public class Application {
 		singletonChronology();
 		builderGofMaze();
 		builderOpenTelemetry();
-		decoratorJdbc();
+		decoratorP6SpyJdbc();
 		bridgeAwt();
 		bridgeJMonkeyEngine();
+		proxyHikariCpJdbc();
+		proxySpringJdbc();
+		proxySpringJms();
+		proxySpringJpa();
 		diContainerSpring();
 		jdkDocumentBuilderFactory();
 	}
@@ -364,14 +378,14 @@ public class Application {
 		sdkMeter.printMetrics();
 	}
 
-	// collaborations.decorator.jdbc -> P6Spy (ConnectionWrapper), classic.jdbc'nin üstüne SQL loglama ekler
+	// collaborations.decorator.p6spy.jdbc -> P6Spy (ConnectionWrapper), classic.jdbc'nin üstüne SQL loglama ekler
 	// Sınıf adı classic.jdbc ile aynı olduğu için tam adıyla yazıldı.
-	private static void decoratorJdbc() {
-		System.out.println("===== collaborations.decorator.jdbc =====");
+	private static void decoratorP6SpyJdbc() {
+		System.out.println("===== collaborations.decorator.p6spy.jdbc =====");
 
 		// classic.jdbc'den tek fark URL'deki "p6spy:". UserRepository ve sürücüler değişmez.
-		new me.erano.com.dp.afactory.collaborations.decorator.jdbc.UserRepository("jdbc:p6spy:postgresql://localhost:5432/app").save("Ali", "ali@example.com", 30, true);
-		new me.erano.com.dp.afactory.collaborations.decorator.jdbc.UserRepository("jdbc:p6spy:mysql://localhost:3306/app").save("O'Brien", "obrien@example.com", 42, false);
+		new me.erano.com.dp.afactory.collaborations.decorator.p6spy.jdbc.UserRepository("jdbc:p6spy:postgresql://localhost:5432/app").save("Ali", "ali@example.com", 30, true);
+		new me.erano.com.dp.afactory.collaborations.decorator.p6spy.jdbc.UserRepository("jdbc:p6spy:mysql://localhost:3306/app").save("O'Brien", "obrien@example.com", 42, false);
 	}
 
 	// collaborations.bridge.awt -> java.awt (Component / ComponentPeer), peer'ları ComponentFactory yaratır
@@ -394,6 +408,83 @@ public class Application {
 		// Sadece context değişir, ShadowScene ve GLRenderer değişmez.
 		for (JmeContext context : Arrays.asList(new LwjglContext(), new OGLESContext())) {
 			new ShadowScene(context.getRenderer()).render();
+		}
+	}
+
+	// collaborations.proxy.hikaricp.jdbc -> HikariCP (ProxyConnection), close() bağlantıyı havuza iade eder
+	// Bazı sınıf adları classic.jdbc ile aynı olduğu için tam adlarıyla yazıldı.
+	private static void proxyHikariCpJdbc() {
+		System.out.println("===== collaborations.proxy.hikaricp.jdbc =====");
+		try (HikariDataSource dataSource = new HikariDataSource("jdbc:postgresql://localhost:5432/app", 1)) {
+			// İki kayıt, tek fiziksel bağlantı: "connected" bir kez yazılır.
+			me.erano.com.dp.afactory.collaborations.proxy.hikaricp.jdbc.UserRepository repository = new me.erano.com.dp.afactory.collaborations.proxy.hikaricp.jdbc.UserRepository(dataSource);
+			repository.save("Ali", "ali@example.com", 30, true);
+			repository.save("Ayşe", "ayse@example.com", 28, true);
+
+			// İade edilen bağlantının statement'ı artık kullanılamaz.
+			me.erano.com.dp.afactory.collaborations.proxy.hikaricp.jdbc.factories.Connection connection = dataSource.getConnection();
+			me.erano.com.dp.afactory.collaborations.proxy.hikaricp.jdbc.products.statement.PreparedStatement statement = connection.prepareStatement("DELETE FROM users");
+			connection.close();
+			try {
+				statement.executeUpdate();
+			} catch (IllegalStateException e) {
+				System.out.println(e.getMessage());
+			}
+		}
+	}
+
+	// collaborations.proxy.spring.jdbc -> Spring LazyConnectionDataSourceProxy, bağlantı ilk kullanımda açılır
+	private static void proxySpringJdbc() {
+		System.out.println("===== collaborations.proxy.spring.jdbc =====");
+		DriverManagerDataSource dataSource = new DriverManagerDataSource("jdbc:postgresql://localhost:5432/app");
+
+		System.out.println("-- without proxy");
+		new UserService(dataSource).changeEmail("Ali", "invalid");
+
+		// Geçersiz istekte bağlantı hiç açılmaz.
+		System.out.println("-- with proxy");
+		UserService userService = new UserService(new LazyConnectionDataSourceProxy(dataSource));
+		userService.changeEmail("Ali", "invalid");
+		userService.changeEmail("Ali", "ali@example.com");
+	}
+
+	// collaborations.proxy.spring.jms -> Spring CachingConnectionFactory, OrderMessaging classic.jms ile aynı
+	private static void proxySpringJms() {
+		System.out.println("===== collaborations.proxy.spring.jms =====");
+		CachingConnectionFactory connectionFactory = new CachingConnectionFactory(
+				new me.erano.com.dp.afactory.collaborations.proxy.spring.jms.ActiveMQConnectionFactory("tcp://localhost:61616"));
+
+		// Üç işlem de aynı Session'ı, iki gönderim aynı producer'ı kullanır (mesaj ID'si 1, 2 diye artar).
+		me.erano.com.dp.afactory.collaborations.proxy.spring.jms.OrderMessaging messaging = new me.erano.com.dp.afactory.collaborations.proxy.spring.jms.OrderMessaging(connectionFactory);
+		messaging.send("{\"orderId\": 1}");
+		messaging.send("{\"orderId\": 2}");
+		System.out.println("Received: " + messaging.receive());
+		connectionFactory.destroy();
+	}
+
+	// collaborations.proxy.spring.jpa -> Spring SharedEntityManagerCreator (@PersistenceContext)
+	private static void proxySpringJpa() {
+		System.out.println("===== collaborations.proxy.spring.jpa =====");
+		for (EntityManagerFactory entityManagerFactory : Arrays.asList(
+				new HibernateEntityManagerFactory(), new EclipseLinkEntityManagerFactory())) {
+			// Repository tek, ama her transaction'da başka bir EntityManager kullanır.
+			me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.UserRepository repository = new me.erano.com.dp.afactory.collaborations.proxy.spring.jpa.UserRepository(
+					SharedEntityManagerCreator.createSharedEntityManager(entityManagerFactory));
+			TransactionTemplate transactionTemplate = new TransactionTemplate(entityManagerFactory);
+
+			transactionTemplate.execute(() -> {
+				repository.save("Ali");
+				repository.count();
+			});
+			transactionTemplate.execute(() -> repository.save("Ayşe"));
+
+			// Transaction dışında okuma yapılabilir, yazma yapılamaz.
+			repository.count();
+			try {
+				repository.save("Can");
+			} catch (IllegalStateException e) {
+				System.out.println(e.getMessage());
+			}
 		}
 	}
 
