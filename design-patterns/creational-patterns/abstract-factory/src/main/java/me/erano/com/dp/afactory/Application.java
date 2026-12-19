@@ -1,5 +1,7 @@
 package me.erano.com.dp.afactory;
 
+import java.time.DateTimeException;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +34,10 @@ import me.erano.com.dp.afactory.collaborations.prototype.gof.maze.factories.Maze
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.AssetPack;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.GameLevel;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.factories.DesktopAssetManager;
+import me.erano.com.dp.afactory.collaborations.singleton.chronology.Subscription;
+import me.erano.com.dp.afactory.collaborations.singleton.chronology.factories.Chronology;
+import me.erano.com.dp.afactory.collaborations.singleton.chronology.factories.IsoChronology;
+import me.erano.com.dp.afactory.collaborations.singleton.chronology.factories.ThaiBuddhistChronology;
 import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.BombedWallCreator;
 import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.DoorNeedingSpellCreator;
 import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.EnchantedRoomCreator;
@@ -73,6 +79,8 @@ public class Application {
 		supplierRegistryVelocity();
 		strategyGofMaze();
 		strategySwing();
+		singletonGofMaze();
+		singletonChronology();
 		diContainerSpring();
 		jdkDocumentBuilderFactory();
 	}
@@ -283,6 +291,34 @@ public class Application {
 		// Sadece LookAndFeel değişir, SettingsDialog kodu değişmez.
 		for (LookAndFeel lookAndFeel : Arrays.asList(new MetalLookAndFeel(), new MotifLookAndFeel())) {
 			new SettingsDialog(lookAndFeel.getDefaults()).show();
+		}
+	}
+
+	// collaborations.singleton.gof.maze -> GoF Singleton, uygulama genelinde tek factory
+	// Aileyi değiştirmek için program MAZESTYLE=bombed veya MAZESTYLE=enchanted ile başlatılır.
+	private static void singletonGofMaze() {
+		System.out.println("===== collaborations.singleton.gof.maze =====");
+		me.erano.com.dp.afactory.collaborations.singleton.gof.maze.factories.MazeFactory factory = me.erano.com.dp.afactory.collaborations.singleton.gof.maze.factories.MazeFactory.instance();
+		System.out.println(new me.erano.com.dp.afactory.collaborations.singleton.gof.maze.MazeGame().createMaze(factory));
+		System.out.println("same factory=" + (factory == me.erano.com.dp.afactory.collaborations.singleton.gof.maze.factories.MazeFactory.instance())
+				+ ", same wall=" + (factory.makeWall() == factory.makeWall()));
+	}
+
+	// collaborations.singleton.chronology -> java.time.chrono.Chronology, aile başına bir singleton
+	private static void singletonChronology() {
+		System.out.println("===== collaborations.singleton.chronology =====");
+		LocalDate start = LocalDate.of(2026, 12, 19);
+
+		// Sadece Chronology değişir, Subscription kodu değişmez.
+		for (Chronology chronology : Arrays.asList(IsoChronology.INSTANCE, ThaiBuddhistChronology.INSTANCE)) {
+			new Subscription(chronology).printRenewal(start);
+		}
+
+		// Farklı ailelerin product'ları karıştırılırsa hata alınır.
+		try {
+			IsoChronology.INSTANCE.date(start).plus(ThaiBuddhistChronology.INSTANCE.period(0, 1, 0));
+		} catch (DateTimeException e) {
+			System.out.println(e.getMessage());
 		}
 	}
 
