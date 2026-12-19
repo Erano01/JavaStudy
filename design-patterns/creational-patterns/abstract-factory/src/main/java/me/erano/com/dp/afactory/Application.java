@@ -30,6 +30,10 @@ import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.XmlEleme
 import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.products.View;
 import me.erano.com.dp.afactory.enums.guavacache.LocalCache;
 import me.erano.com.dp.afactory.enums.guavacache.factories.Strength;
+import me.erano.com.dp.afactory.collaborations.builder.gof.maze.builders.StandardMazeBuilder;
+import me.erano.com.dp.afactory.collaborations.builder.opentelemetry.CheckoutService;
+import me.erano.com.dp.afactory.collaborations.builder.opentelemetry.factories.DefaultMeter;
+import me.erano.com.dp.afactory.collaborations.builder.opentelemetry.factories.SdkMeter;
 import me.erano.com.dp.afactory.collaborations.prototype.gof.maze.factories.MazePrototypeFactory;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.AssetPack;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.GameLevel;
@@ -81,6 +85,8 @@ public class Application {
 		strategySwing();
 		singletonGofMaze();
 		singletonChronology();
+		builderGofMaze();
+		builderOpenTelemetry();
 		diContainerSpring();
 		jdkDocumentBuilderFactory();
 	}
@@ -320,6 +326,31 @@ public class Application {
 		} catch (DateTimeException e) {
 			System.out.println(e.getMessage());
 		}
+	}
+
+	// collaborations.builder.gof.maze -> GoF MazeBuilder, parçalarını MazeFactory'den alır
+	private static void builderGofMaze() {
+		System.out.println("===== collaborations.builder.gof.maze =====");
+		me.erano.com.dp.afactory.collaborations.builder.gof.maze.MazeGame game = new me.erano.com.dp.afactory.collaborations.builder.gof.maze.MazeGame();
+
+		// Builder aynı kalır, sadece factory değişir.
+		System.out.println(game.createMaze(new StandardMazeBuilder(new me.erano.com.dp.afactory.collaborations.builder.gof.maze.factories.MazeFactory())));
+		System.out.println(game.createMaze(new StandardMazeBuilder(new me.erano.com.dp.afactory.collaborations.builder.gof.maze.factories.BombedMazeFactory())));
+		System.out.println(game.createMaze(new StandardMazeBuilder(new me.erano.com.dp.afactory.collaborations.builder.gof.maze.factories.EnchantedMazeFactory())));
+	}
+
+	// collaborations.builder.opentelemetry -> OpenTelemetry Meter, factory ailesine uygun builder döner
+	private static void builderOpenTelemetry() {
+		System.out.println("===== collaborations.builder.opentelemetry =====");
+
+		// SDK kurulu değil: aynı kod çalışır, hiçbir şey ölçülmez.
+		new CheckoutService(DefaultMeter.INSTANCE).checkout(100);
+
+		SdkMeter sdkMeter = new SdkMeter();
+		CheckoutService checkoutService = new CheckoutService(sdkMeter);
+		checkoutService.checkout(250);
+		checkoutService.checkout(99.5);
+		sdkMeter.printMetrics();
 	}
 
 	// competitions.dicontainer.spring -> Spring GenericApplicationContext.registerBean(Class, Supplier)
