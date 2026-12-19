@@ -30,6 +30,14 @@ import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.XmlEleme
 import me.erano.com.dp.afactory.classic.parameterized.androidappfactory.products.View;
 import me.erano.com.dp.afactory.enums.guavacache.LocalCache;
 import me.erano.com.dp.afactory.enums.guavacache.factories.Strength;
+import me.erano.com.dp.afactory.collaborations.bridge.awt.CounterWindow;
+import me.erano.com.dp.afactory.collaborations.bridge.awt.factories.ComponentFactory;
+import me.erano.com.dp.afactory.collaborations.bridge.awt.factories.WToolkit;
+import me.erano.com.dp.afactory.collaborations.bridge.awt.factories.XToolkit;
+import me.erano.com.dp.afactory.collaborations.bridge.jmonkeyengine.ShadowScene;
+import me.erano.com.dp.afactory.collaborations.bridge.jmonkeyengine.factories.JmeContext;
+import me.erano.com.dp.afactory.collaborations.bridge.jmonkeyengine.factories.LwjglContext;
+import me.erano.com.dp.afactory.collaborations.bridge.jmonkeyengine.factories.OGLESContext;
 import me.erano.com.dp.afactory.collaborations.builder.gof.maze.builders.StandardMazeBuilder;
 import me.erano.com.dp.afactory.collaborations.builder.opentelemetry.CheckoutService;
 import me.erano.com.dp.afactory.collaborations.builder.opentelemetry.factories.DefaultMeter;
@@ -88,6 +96,8 @@ public class Application {
 		builderGofMaze();
 		builderOpenTelemetry();
 		decoratorJdbc();
+		bridgeAwt();
+		bridgeJMonkeyEngine();
 		diContainerSpring();
 		jdkDocumentBuilderFactory();
 	}
@@ -362,6 +372,29 @@ public class Application {
 		// classic.jdbc'den tek fark URL'deki "p6spy:". UserRepository ve sürücüler değişmez.
 		new me.erano.com.dp.afactory.collaborations.decorator.jdbc.UserRepository("jdbc:p6spy:postgresql://localhost:5432/app").save("Ali", "ali@example.com", 30, true);
 		new me.erano.com.dp.afactory.collaborations.decorator.jdbc.UserRepository("jdbc:p6spy:mysql://localhost:3306/app").save("O'Brien", "obrien@example.com", 42, false);
+	}
+
+	// collaborations.bridge.awt -> java.awt (Component / ComponentPeer), peer'ları ComponentFactory yaratır
+	private static void bridgeAwt() {
+		System.out.println("===== collaborations.bridge.awt =====");
+
+		// Gerçekte platforma göre otomatik seçilir (Toolkit.getDefaultToolkit()).
+		// Sadece toolkit değişir, CounterWindow ve component'ler değişmez.
+		for (ComponentFactory toolkit : Arrays.asList(new XToolkit(), new WToolkit())) {
+			CounterWindow window = new CounterWindow();
+			window.show(toolkit);
+			window.clickButton();
+		}
+	}
+
+	// collaborations.bridge.jmonkeyengine -> jMonkeyEngine (GLRenderer / GL, GLFbo), parçaları JmeContext seçer
+	private static void bridgeJMonkeyEngine() {
+		System.out.println("===== collaborations.bridge.jmonkeyengine =====");
+
+		// Sadece context değişir, ShadowScene ve GLRenderer değişmez.
+		for (JmeContext context : Arrays.asList(new LwjglContext(), new OGLESContext())) {
+			new ShadowScene(context.getRenderer()).render();
+		}
 	}
 
 	// competitions.dicontainer.spring -> Spring GenericApplicationContext.registerBean(Class, Supplier)
