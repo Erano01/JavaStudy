@@ -42,7 +42,7 @@ Genelde aile başına tek factory yeterli olduğu için, state tutmayan Concrete
 Factory, aynı arayüzü uygulayan başka bir factory ile sarılır; client değişmeden product'lara loglama, cache gibi davranışlar eklenir.
 
 Örnek: collaborations.decorator.p6spy.jdbc
-- JDBC'nin kendisinde decorator yoktur: client, sürücünün Connection'ını doğrudan kullanır (classic.jdbc).
+- JDBC'nin kendisinde decorator yoktur: client, sürücünün Connection'ını doğrudan kullanır (classic.javase.jdbc).
 - Decorator'ı P6Spy kütüphanesi ekler: sürücünün Connection'ını ConnectionWrapper ile sarar, çalışan SQL'leri ve sürelerini loglar.
 - Açmak için URL'e `p6spy:` eklenir (`jdbc:p6spy:postgresql://...`), client ve sürücü değişmez.
 
