@@ -32,6 +32,18 @@ import me.erano.com.dp.afactory.collaborations.prototype.gof.maze.factories.Maze
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.AssetPack;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.GameLevel;
 import me.erano.com.dp.afactory.collaborations.prototype.jmonkeyengine.factories.DesktopAssetManager;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.BombedWallCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.DoorNeedingSpellCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.EnchantedRoomCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.RoomWithABombCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.StandardDoorCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.StandardRoomCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.creators.StandardWallCreator;
+import me.erano.com.dp.afactory.collaborations.strategy.gof.maze.factories.MazeStrategyFactory;
+import me.erano.com.dp.afactory.collaborations.strategy.swing.SettingsDialog;
+import me.erano.com.dp.afactory.collaborations.strategy.swing.factories.LookAndFeel;
+import me.erano.com.dp.afactory.collaborations.strategy.swing.factories.MetalLookAndFeel;
+import me.erano.com.dp.afactory.collaborations.strategy.swing.factories.MotifLookAndFeel;
 import me.erano.com.dp.afactory.collaborations.supplier.field.gof.maze.factories.MazeSupplierFactory;
 import me.erano.com.dp.afactory.collaborations.supplier.field.paper.velocity.ConnectionManager;
 import me.erano.com.dp.afactory.collaborations.supplier.field.paper.velocity.factories.TransportType;
@@ -59,6 +71,8 @@ public class Application {
 		supplierFieldGofMaze();
 		supplierFieldVelocity();
 		supplierRegistryVelocity();
+		strategyGofMaze();
+		strategySwing();
 		diContainerSpring();
 		jdkDocumentBuilderFactory();
 	}
@@ -242,6 +256,34 @@ public class Application {
 		System.out.println("STATUS    0x00 -> " + decoder.decode(0x00, ""));
 		System.out.println("STATUS    0x01 -> " + decoder.decode(0x01, "42"));
 		System.out.println("STATUS    0x7F -> " + decoder.decode(0x7F, "?"));
+	}
+
+	// collaborations.strategy.gof.maze -> GoF Maze'in Strategy hali, supplier.field.gof.maze ile karşılaştır
+	private static void strategyGofMaze() {
+		System.out.println("===== collaborations.strategy.gof.maze =====");
+		me.erano.com.dp.afactory.collaborations.strategy.gof.maze.MazeGame game = new me.erano.com.dp.afactory.collaborations.strategy.gof.maze.MazeGame();
+
+		MazeStrategyFactory simple = new MazeStrategyFactory(
+				new StandardWallCreator(), new StandardRoomCreator(), new StandardDoorCreator());
+		MazeStrategyFactory bombed = new MazeStrategyFactory(
+				new BombedWallCreator(), new RoomWithABombCreator(), new StandardDoorCreator());
+		MazeStrategyFactory enchanted = new MazeStrategyFactory(
+				new StandardWallCreator(), new EnchantedRoomCreator(), new DoorNeedingSpellCreator());
+
+		System.out.println(game.createMaze(simple));
+		System.out.println(game.createMaze(bombed));
+		System.out.println(game.createMaze(enchanted));
+	}
+
+	// collaborations.strategy.swing -> JDK Swing (UIDefaults.LazyValue / ActiveValue)
+	private static void strategySwing() {
+		System.out.println("===== collaborations.strategy.swing =====");
+
+		// Gerçekte UIManager.setLookAndFeel(...) ile seçilir.
+		// Sadece LookAndFeel değişir, SettingsDialog kodu değişmez.
+		for (LookAndFeel lookAndFeel : Arrays.asList(new MetalLookAndFeel(), new MotifLookAndFeel())) {
+			new SettingsDialog(lookAndFeel.getDefaults()).show();
+		}
 	}
 
 	// competitions.dicontainer.spring -> Spring GenericApplicationContext.registerBean(Class, Supplier)

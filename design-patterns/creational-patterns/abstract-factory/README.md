@@ -16,19 +16,21 @@ Dikkat: Enum ile yazılmış çok product'lı, tam bir Abstract Factory ekosiste
 ## Collaboration With Other Patterns/Mechanisms
 ### 1-) Prototype Pattern (an existing object is cloned)
 Factory'ye product'ın instance'i verilir, factory onu kopyalar.
-- Prototype as field -> her product için ayrı alan — GoF Impl. (örnek: collaborations.prototype.gof.maze)
-- Prototype registry (Map) -> prototype'lar anahtarla seçilir (örnek: collaborations.prototype.jmonkeyengine)
+- Prototype as field -> her product için ayrı alan
+- Prototype registry (Map) -> prototype'lar anahtarla seçilir
 
 Dikkat: kopyada neyin paylaşılacağına karar vermek gerekir (shallow / deep copy).
 
 ### 2-) Supplier<T> / Strategy Pattern
 Factory'ye product'ın nasıl yaratılacağı verilir, factory onu çağırır.
-- Supplier<T> -> a stored function is called - functional paradigm way
-  - Supplier as field -> her product için ayrı alan (örnek: collaborations.supplier.field.gof.maze, collaborations.supplier.field.paper.velocity)
-  - Supplier registry (Map) -> supplier'lar anahtarla seçilir (örnek: collaborations.supplier.registry.paper.velocity)
 
-  Hangisi: product'lar sabit ve imzaları farklıysa field, çeşit çok ve ortak bir tip varsa registry.
+- Supplier<T> -> a stored function is called - functional paradigm way
+  - Supplier as field -> her product için ayrı alan
+  - Supplier registry (Map) -> supplier'lar anahtarla seçilir 
 - Strategy Pattern -> kendi interface'in + sınıfları (WallCreator, BombedWallCreator)
+
+// Supplier kullanırken field mi yoksa registry mi ? ->
+// Product'lar sabit ve imzaları farklıysa field, çeşit çok ve ortak bir tip varsa registry.
 
 ### 3-) Builder Pattern
 Product'ı yaratmak çok adım veya parametre gerektiriyorsa, factory onu içeride builder ile kurar ya da client'a ailesine uygun bir builder döner.
