@@ -17,6 +17,19 @@ import me.erano.com.dp.fmethod.classic.parameterized.gof.creators.MyCreator;
 import me.erano.com.dp.fmethod.classic.parameterized.gof.products.Product;
 import me.erano.com.dp.fmethod.classic.parameterized.gof.products.ProductId;
 import me.erano.com.dp.fmethod.enums.guavacache.Segment;
+import me.erano.com.dp.fmethod.collaborations.templatemethod.lwjgl.buffer.CLongBuffer;
+import me.erano.com.dp.fmethod.collaborations.templatemethod.lwjgl.buffer.PointerBuffer;
+import me.erano.com.dp.fmethod.collaborations.templatemethod.libgdx.shader.ModelBatch;
+import me.erano.com.dp.fmethod.collaborations.templatemethod.libgdx.shader.Renderable;
+import me.erano.com.dp.fmethod.collaborations.templatemethod.libgdx.shader.creators.DefaultShaderProvider;
+import me.erano.com.dp.fmethod.collaborations.templatemethod.libgdx.shader.creators.DepthShaderProvider;
+import me.erano.com.dp.fmethod.collaborations.templatemethod.libgdx.shader.creators.ShaderProvider;
+import me.erano.com.dp.fmethod.collaborations.dicontainer.spring.container.GenericApplicationContext;
+import me.erano.com.dp.fmethod.collaborations.dicontainer.spring.container.Scope;
+import me.erano.com.dp.fmethod.collaborations.dicontainer.spring.creators.CommandManager;
+import me.erano.com.dp.fmethod.collaborations.dicontainer.spring.creators.CommandManager$$SpringCGLIB$$0;
+import me.erano.com.dp.fmethod.collaborations.dicontainer.spring.products.AsyncCommand;
+import me.erano.com.dp.fmethod.collaborations.dicontainer.spring.products.Command;
 
 public class Application {
 
@@ -28,6 +41,10 @@ public class Application {
         gofMaze();
         javaseCollections();
         guavaCache();
+        lwjglBuffer();
+        libgdxShader();
+        springLookup();
+        springInjection();
     }
 
     // classic.gof.document -> GoF Motivation (s. 107-108)
@@ -97,5 +114,73 @@ public class Application {
                 System.out.println(segment);
             }
         }
+    }
+
+    // collaborations.templatemethod.lwjgl -> slice() adımları sabit, create() alt sınıfta
+    private static void lwjglBuffer() {
+        PointerBuffer pointers = PointerBuffer.allocate(4);
+        PointerBuffer pointerSlice = pointers.slice(1, 2);
+        CLongBuffer longs = CLongBuffer.allocate(4);
+        CLongBuffer longSlice = longs.slice(1, 2);
+        System.out.println(pointerSlice);
+        System.out.println(longSlice);
+
+        // slice kopya değildir: ona yazılan değer asıl buffer'da görünür
+        pointerSlice.put(0, 42);
+        System.out.println("pointers[1] = " + pointers.get(1));
+
+        // duplicate'in konumu bağımsızdır
+        longs.put(7).put(8);
+        CLongBuffer copy = longs.duplicate();
+        copy.put(9);
+        System.out.println(longs + " " + copy + " longs[2] = " + longs.get(2));
+    }
+
+    // collaborations.templatemethod.libgdx -> getShader() adımları sabit, createShader() alt sınıfta
+    private static void libgdxShader() {
+        for (ShaderProvider provider : List.of(new DefaultShaderProvider(), new DepthShaderProvider())) {
+            System.out.println(provider.getClass().getSimpleName());
+            ModelBatch batch = new ModelBatch(provider);
+            batch.render(new Renderable("wall", false, "diffuseTexture"));
+            batch.render(new Renderable("floor", false, "diffuseTexture")); // wall'un shader'ı tekrar kullanılır
+            batch.render(new Renderable("lamp", false, "diffuseColor"));
+            batch.render(new Renderable("player", true, "diffuseTexture"));
+            batch.dispose();
+        }
+    }
+
+    // collaborations.dicontainer.spring -> factory method'u container'ın ürettiği alt sınıf override eder
+    private static void springLookup() {
+        GenericApplicationContext context = new GenericApplicationContext();
+        context.registerBean(Command.class, Scope.PROTOTYPE, AsyncCommand::new);
+        // Gerçekte sadece CommandManager kaydedilir, alt sınıfı Spring üretir
+        context.registerBean(CommandManager.class, Scope.SINGLETON, () -> new CommandManager$$SpringCGLIB$$0(context));
+
+        CommandManager manager = context.getBean(CommandManager.class);
+        System.out.println(manager.getClass().getSimpleName());
+        System.out.println(manager.process("import"));
+        System.out.println(manager.process("export"));
+    }
+
+    // competitions.dicontainer.spring -> alt sınıf yok, product veya provider'ı enjekte edilir
+    private static void springInjection() {
+        me.erano.com.dp.fmethod.competitions.dicontainer.spring.container.GenericApplicationContext context =
+                new me.erano.com.dp.fmethod.competitions.dicontainer.spring.container.GenericApplicationContext();
+        context.registerBean(me.erano.com.dp.fmethod.competitions.dicontainer.spring.products.AuditLog.class,
+                me.erano.com.dp.fmethod.competitions.dicontainer.spring.container.Scope.SINGLETON,
+                me.erano.com.dp.fmethod.competitions.dicontainer.spring.products.AuditLog::new);
+        context.registerBean(me.erano.com.dp.fmethod.competitions.dicontainer.spring.products.Command.class,
+                me.erano.com.dp.fmethod.competitions.dicontainer.spring.container.Scope.PROTOTYPE,
+                me.erano.com.dp.fmethod.competitions.dicontainer.spring.products.AsyncCommand::new);
+        context.registerBean(me.erano.com.dp.fmethod.competitions.dicontainer.spring.CommandManager.class,
+                me.erano.com.dp.fmethod.competitions.dicontainer.spring.container.Scope.SINGLETON,
+                () -> new me.erano.com.dp.fmethod.competitions.dicontainer.spring.CommandManager(
+                        context.getBean(me.erano.com.dp.fmethod.competitions.dicontainer.spring.products.AuditLog.class),
+                        context.getBeanProvider(me.erano.com.dp.fmethod.competitions.dicontainer.spring.products.Command.class)));
+
+        me.erano.com.dp.fmethod.competitions.dicontainer.spring.CommandManager manager =
+                context.getBean(me.erano.com.dp.fmethod.competitions.dicontainer.spring.CommandManager.class);
+        manager.process("import");
+        manager.process("export");
     }
 }
