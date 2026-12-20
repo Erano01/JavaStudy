@@ -16,6 +16,7 @@ import me.erano.com.dp.fmethod.classic.parameterized.gof.creators.Creator;
 import me.erano.com.dp.fmethod.classic.parameterized.gof.creators.MyCreator;
 import me.erano.com.dp.fmethod.classic.parameterized.gof.products.Product;
 import me.erano.com.dp.fmethod.classic.parameterized.gof.products.ProductId;
+import me.erano.com.dp.fmethod.enums.guavacache.Segment;
 
 public class Application {
 
@@ -26,6 +27,7 @@ public class Application {
         gofLazyInitialization();
         gofMaze();
         javaseCollections();
+        guavaCache();
     }
 
     // classic.gof.document -> GoF Motivation (s. 107-108)
@@ -79,6 +81,21 @@ public class Application {
             System.out.println("  starts with A: " + names.stream().filter(name -> name.startsWith("A")).count());
             // -1: boyut bilinmiyor
             System.out.println("  spliterator size: " + names.spliterator().getExactSizeIfKnown());
+        }
+    }
+
+    // enums.guavacache -> her enum sabiti bir ConcreteCreator
+    private static void guavaCache() {
+        for (boolean weakKeys : new boolean[] { false, true }) {
+            for (boolean recordsAccess : new boolean[] { false, true }) {
+                Segment<String> segment = new Segment<>(weakKeys, recordsAccess);
+                segment.put("a");
+                segment.put("b");
+                segment.put("c");
+                segment.contains("b");
+                segment.remove("a"); // b ve c kopyalanır, erişim zamanları korunur
+                System.out.println(segment);
+            }
         }
     }
 }

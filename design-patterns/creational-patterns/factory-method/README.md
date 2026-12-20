@@ -24,7 +24,7 @@ Dikkat: Enum, creator kümesini kapatır. Factory Method'un asıl gücü ise dı
 -----------------------------------------------
 
 ## Orthogonal Concerns
-Creator'ın mimarisini değiştirmez, yukarıdakilerin her biriyle birleştirilebilir.
+Creator'ın mimarisini değiştirmez, Classic / Enum yapılarıyla ve Collaboration başlığındakilerle birleştirilebilir. Competition başlığındakilerle birleşmez, çünkü onlar Factory Method'un yerine seçilir.
 
 ### Factory Method Design
 ##### Parameterized create(id)
@@ -45,8 +45,61 @@ Dikkat: factory method constructor'dan çağrılmamalıdır, alt sınıfın fiel
 -----------------------------------------------
 
 ## Collaboration With Other Patterns/Mechanisms
+Override edilen factory method yerinde durur, diğer pattern onun etrafında veya içinde çalışır.
+
+### 1-) Template Method Pattern
+Üst sınıf algoritmanın adımlarını sabitler, yaratma adımını factory method olarak alt sınıfa bırakır. En sık görülen birlikteliktir.
+
+Örnek: Spring AbstractRefreshableApplicationContext -> refreshBeanFactory() içinden createBeanFactory() çağrılır.
+
+### 2-) `Supplier<T>` / Strategy Pattern
+Alt sınıf, product'ın nasıl yaratılacağını dışarıdan verilen nesneye devreder. Böylece her product için yeni alt sınıf yazmak gerekmez.
+
+Örnek: ThreadLocal.withInitial(supplier) -> arka plandaki alt sınıf initialValue()'yu override eder ve supplier.get() çağırır.
+
+### 3-) Prototype Pattern
+Factory method, product'ı new ile yaratmak yerine eldeki örneği kopyalar. Yaratmak pahalıysa işe yarar.
+
+Örnek: libGDX ParticleEffectPool.newObject() -> efekt dosyası tekrar okunmaz.
+
+### 4-) Object Pool
+Havuz, saklama ve tekrar kullanma mantığını üstlenir. Boş nesne yoksa yenisini factory method ile alt sınıfa yarattırır.
+
+Örnek: Apache Commons Pool BasePooledObjectFactory.create()
+
+### 5-) DI Container
+Factory method abstract bırakılır, container çalışma anında alt sınıf üretip onu override eder. ConcreteCreator'ı geliştirici değil framework yazar.
+
+Örnek: Spring @Lookup -> singleton bean, her çağrıda yeni bir prototype bean alır.
+
+### 6-) Iterator Pattern
+Koleksiyon, kendi iç yapısına uygun iterator'ı factory method ile yaratır. (classic.javase.collections)
 
 -----------------------------------------------
 
 ## Competition With Other Patterns/Mechanisms
+Aynı soruna farklı çözümlerdir: Factory Method yerine ne zaman seçilirler?
 
+### 1-) Static Factory Method
+Karar alt sınıfa bırakılmayacaksa ve metodun kendisi verebiliyorsa. Adı benzese de override edilemez, GoF pattern'i değildir.
+
+Örnek: EnumSet.noneOf() -> sabit sayısına göre RegularEnumSet veya JumboEnumSet döner.
+
+### 2-) `Supplier<T>` / Strategy Pattern
+Alt sınıf yazmanın tek sebebi product'ı değiştirmekse. Sınıf, yaratma işini parametre olarak alır. (inheritance yerine composition)
+
+Örnek: Stream.generate(supplier)
+
+### 3-) Abstract Factory
+Birden fazla product birlikte ve uyumlu kullanılmak zorundaysa.
+
+### 4-) Prototype Pattern
+Kaynak nesne zaten client'ın elindeyse ve onun kopyası gerekiyorsa.
+
+### 5-) Builder Pattern
+Sorun hangi tipin yaratılacağı değil, tek bir product'ın adım adım kurulmasıysa.
+
+### 6-) DI Container
+Product uygulama açılırken bir kez yaratılıp enjekte edilecekse. Sınıf product'ı yaratmaz, hazır alır.
+
+Factory Method'un kazandığı yer: sınıfın kendi iş mantığı varsa, zaten extend edilecekse ve sadece yaratma adımı değişiyorsa.
