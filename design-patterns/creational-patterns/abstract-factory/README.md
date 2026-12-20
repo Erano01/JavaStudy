@@ -20,7 +20,7 @@ Dikkat: Enum ile yazılmış çok product'lı, tam bir Abstract Factory ekosiste
 -----------------------------------------------
 
 ## Orthogonal Concerns
-Factory'nin mimarisini ve product'ın nasıl yaratıldığını değiştirmez, yukarıdakilerin her biriyle birleştirilebilir.
+Factory'nin mimarisini ve product'ın nasıl yaratıldığını değiştirmez, Classic / Enum yapılarıyla ve Collaboration başlığındakilerle birleştirilebilir. Competition başlığındakilerle birleşmez, çünkü onlar Abstract Factory'nin yerine seçilir.
 
 ### Factory Interface Design
 ##### Parameterized make(kind)
