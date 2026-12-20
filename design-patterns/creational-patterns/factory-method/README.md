@@ -50,7 +50,9 @@ Override edilen factory method yerinde durur, diğer pattern onun etrafında vey
 ### 1-) Template Method Pattern
 Üst sınıf algoritmanın adımlarını sabitler, yaratma adımını factory method olarak alt sınıfa bırakır. En sık görülen birlikteliktir.
 
-Örnek: Spring AbstractRefreshableApplicationContext -> refreshBeanFactory() içinden createBeanFactory() çağrılır.
+Örnek:
+- libGDX BaseShaderProvider -> getShader() içinden createShader() çağrılır (collaborations.templatemethod.libgdx.shader)
+- LWJGL CustomBuffer -> slice() içinden create() çağrılır (collaborations.templatemethod.lwjgl.buffer)
 
 ### 2-) `Supplier<T>` / Strategy Pattern
 Alt sınıf, product'ın nasıl yaratılacağını dışarıdan verilen nesneye devreder. Böylece her product için yeni alt sınıf yazmak gerekmez.
@@ -70,7 +72,7 @@ Havuz, saklama ve tekrar kullanma mantığını üstlenir. Boş nesne yoksa yeni
 ### 5-) DI Container
 Factory method abstract bırakılır, container çalışma anında alt sınıf üretip onu override eder. ConcreteCreator'ı geliştirici değil framework yazar.
 
-Örnek: Spring @Lookup -> singleton bean, her çağrıda yeni bir prototype bean alır.
+Örnek: Spring @Lookup -> singleton bean, her çağrıda yeni bir prototype bean alır. (collaborations.dicontainer.spring)
 
 ### 6-) Iterator Pattern
 Koleksiyon, kendi iç yapısına uygun iterator'ı factory method ile yaratır. (classic.javase.collections)
@@ -100,6 +102,6 @@ Kaynak nesne zaten client'ın elindeyse ve onun kopyası gerekiyorsa.
 Sorun hangi tipin yaratılacağı değil, tek bir product'ın adım adım kurulmasıysa.
 
 ### 6-) DI Container
-Product uygulama açılırken bir kez yaratılıp enjekte edilecekse. Sınıf product'ı yaratmaz, hazır alır.
+Product uygulama açılırken bir kez yaratılıp enjekte edilecekse. Sınıf product'ı yaratmaz, hazır alır. (competitions.dicontainer.spring)
 
 Factory Method'un kazandığı yer: sınıfın kendi iş mantığı varsa, zaten extend edilecekse ve sadece yaratma adımı değişiyorsa.

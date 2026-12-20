@@ -91,3 +91,15 @@ Comparison Factory Method with Abstract Factory
   - Client kodundan kullanılan somut nesneleri gizler
   - tek bir product ve onun subclasslarıyla ilgilidir. Product'ın diğer nesnelerle işbirliği yapması önemsizdir.
   - tek bir inheritance hiyerarşisinden nesneler oluşturur.
+
+### Related Patterns
+
+Abstract Factory (87) çoğunlukla factory methodlar ile gerçekleştirilir. Abstract Factory pattern'inin Motivation bölümündeki örnek, Factory Method'u da gösterir.
+
+Factory methodlar genellikle Template Method'ların (325) içinden çağrılır. Yukarıdaki document örneğinde NewDocument bir template method'dur.
+
+Prototype'lar (117) Creator'ın subclass'ını oluşturmayı gerektirmez. Ancak Product sınıfında çoğunlukla bir Initialize operasyonu gerektirirler. Creator, nesneyi başlatmak (initialize) için Initialize'ı kullanır. Factory Method ise böyle bir operasyon gerektirmez.
+
+Yazar-Not: Prototype'ta nesne kopyalanarak üretildiği için constructor'a parametre verilemez. Önce kopya yaratılır, sonra kendine özel değerleri Initialize ile verilir. \
+Factory Method'da ise nesne new ile yaratıldığından değerler doğrudan constructor'a geçer, ayrı bir başlatma adımına gerek kalmaz. \
+Örnek: abstract-factory modülünde collaborations.prototype.gof.maze -> MazePrototypeFactory, kopyaladığı Room'a numarasını room.initialize(number) ile verir.
