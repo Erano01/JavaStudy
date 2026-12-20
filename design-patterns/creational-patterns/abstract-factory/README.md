@@ -1,8 +1,12 @@
 # What Does Abstract Factory Solve?
 Creational patternlerden biri olan Abstract Factory. Birbirleri ile ilişkili veya birbirine bağımlı nesneler ailelerini yaratırken somut sınıflarını belirtmeden arayüz sağlar.
-Ne zaman uygulanır: birden fazla product ailesi + aynı aileden productlar birlikte
 
-Bu pattern ayrıca şu şekilde de bilinir : Kit
+Not: birden fazla product ailesi + aynı aileden productlar birlikte ise bu pattern kullanılabilir.
+
+Also known as: Kit
+
+Factory Method'da sınıf, ihtiyaç duyduğu nesnenin üretimini kendi alt sınıflarına bırakır (inheritance). Abstract Factory'de ise üretimi dışarıdan aldığı bir factory nesnesine devreder (composition).
+Abstract Factory, factory method'u genelde kullanır, her zaman değil. GoF da "often implemented with factory methods" diyor ve alternatif olarak Prototype'ı gösteriyor.
 
 # Implementations
 Abstract Factory, Java dilinin özellikleri kullanılarak ve diğer patternlar ile işbirliği yaparak birçok farklı şekilde implement edilebilir.
@@ -12,6 +16,26 @@ Factory tarafının yapısını (UML) değiştiren yollar:
 - 1.2 Enum — aile başına bir enum sabiti
 
 Dikkat: Enum ile yazılmış çok product'lı, tam bir Abstract Factory ekosistemde nadirdir. Çünkü Abstract Factory'nin asıl gücü yeni aile eklenebilmesidir, enum ise aile kümesini kapatır.
+
+-----------------------------------------------
+
+## Orthogonal Concerns
+Factory'nin mimarisini ve product'ın nasıl yaratıldığını değiştirmez, yukarıdakilerin her biriyle birleştirilebilir.
+
+### Factory Interface Design
+##### Parameterized make(kind)
+Factory'nin dışarıya nasıl göründüğünü belirler, product'ın nasıl yaratıldığını değil. İçerisi yaratma şekline göre değişir:
+- new -> switch + new
+- Prototype -> switch / Map + object copy
+- Supplier / Strategy -> switch / Map + supplier.get() / creator.create()
+
+### Factory Selection
+- Hard-coded -> new MotifWidgetFactory() (compile-time)
+- Config + reflection -> Class.forName(...) (runtime)
+- ServiceLoader / SPI -> internally uses reflection (runtime)
+- DI container (genelde runtime)
+
+-----------------------------------------------
 
 ## Collaboration With Other Patterns/Mechanisms
 ### 1-) Prototype Pattern (an existing object is cloned)
@@ -49,6 +73,8 @@ Factory, aynı arayüzü uygulayan başka bir factory ile sarılır; client değ
 ### 6-) Bridge Pattern
 Factory, Bridge'in abstraction'ı ile ona uygun implementor'ı birlikte yaratır; client hangi implementor'ın seçildiğini bilmez.
 
+-----------------------------------------------
+
 ## Competition With Other Patterns/Mechanisms
 Aynı soruna farklı çözümlerdir: Abstract Factory yerine ne zaman seçilirler?
 
@@ -67,19 +93,3 @@ Product'lar uygulama açılırken bir kez yaratılıp enjekte edilecekse. (örne
 Dikkat: container ailenin tutarlılığını denetlemez, farklı ailelerden bean'ler karışık kaydedilebilir. Her istekte yeni product gerekiyorsa da factory daha uygundur.
 
 Abstract Factory'nin kazandığı yer: birden fazla product birlikte ve uyumlu kullanılmak zorundaysa, aile de değişebiliyorsa.
-
-## Orthogonal Concerns
-Factory'nin mimarisini ve product'ın nasıl yaratıldığını değiştirmez, yukarıdakilerin her biriyle birleştirilebilir.
-
-### Factory Interface Design
-##### Parameterized make(kind)
-Factory'nin dışarıya nasıl göründüğünü belirler, product'ın nasıl yaratıldığını değil. İçerisi yaratma şekline göre değişir:
-- new -> switch + new
-- Prototype -> switch / Map + object copy
-- Supplier / Strategy -> switch / Map + supplier.get() / creator.create()
-
-### Factory Selection
-- Hard-coded -> new MotifWidgetFactory() (compile-time)
-- Config + reflection -> Class.forName(...) (runtime)
-- ServiceLoader / SPI -> internally uses reflection (runtime)
-- DI container (genelde runtime)
