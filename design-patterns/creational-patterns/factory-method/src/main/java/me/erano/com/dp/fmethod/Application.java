@@ -39,6 +39,14 @@ import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators
 import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators.JsonNode;
 import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators.ObjectNode;
 import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators.TextNode;
+import me.erano.com.dp.fmethod.collaborations.objectpool.commonspool.ReaderUtil;
+import me.erano.com.dp.fmethod.collaborations.objectpool.commonspool.creators.StringBufferFactory;
+import me.erano.com.dp.fmethod.collaborations.objectpool.commonspool.pool.GenericObjectPool;
+import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.World;
+import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.creators.DefaultPool;
+import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.creators.Pool;
+import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.creators.ReflectionPool;
+import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.products.Bullet;
 
 public class Application {
 
@@ -56,6 +64,8 @@ public class Application {
         springInjection();
         commonsCollectionsMap();
         jacksonNode();
+        libgdxPool();
+        commonsPool();
     }
 
     // classic.gof.document -> GoF Motivation (s. 107-108)
@@ -244,6 +254,45 @@ public class Application {
 
         for (JsonNode node : List.of(root, new ArrayNode().add(1), new TextNode("Ada"))) {
             System.out.println(node.getClass().getSimpleName() + " elements: " + node.elements().getClass().getSimpleName());
+        }
+    }
+
+    // collaborations.objectpool.libgdx.pool -> havuzun kendisi Creator, boşken newObject() çağırır
+    @SuppressWarnings("deprecation")
+    private static void libgdxPool() {
+        World world = new World(); // anonim ConcreteCreator
+        world.fire(0, 0);
+        world.fire(50, 0);
+        System.out.println("fired: " + world.getActiveBullets() + " free: " + world.getBulletPool().getFree());
+        world.update(1f); // ikincisi x > 100 olur ve havuza döner
+        System.out.println("after update: " + world.getActiveBullets() + " free: " + world.getBulletPool().getFree());
+        world.fire(0, 10); // yeni nesne yaratılmaz, geri dönen kullanılır
+        System.out.println("fired again: " + world.getActiveBullets() + " free: " + world.getBulletPool().getFree());
+
+        // Diğer ConcreteCreator'lar: kendi alt sınıfını yazmadan
+        for (Pool<Bullet> pool : List.of(new DefaultPool<>(Bullet::new), new ReflectionPool<>(Bullet.class))) {
+            pool.fill(2);
+            System.out.println(pool.getClass().getSimpleName() + " filled, free: " + pool.getFree() + " obtain: " + pool.obtain());
+        }
+    }
+
+    // collaborations.objectpool.commonspool -> havuz factory nesnesine devreder, factory method onun içinde
+    private static void commonsPool() {
+        GenericObjectPool<StringBuffer> pool = new GenericObjectPool<>(new StringBufferFactory());
+        ReaderUtil readerUtil = new ReaderUtil(pool);
+        try {
+            System.out.println(readerUtil.readToString(new java.io.StringReader("first")));
+            System.out.println(readerUtil.readToString(new java.io.StringReader("second"))); // aynı buffer, boşaltılmış
+            System.out.println("idle: " + pool.getNumIdle() + " active: " + pool.getNumActive());
+
+            StringBuffer a = pool.borrowObject();
+            StringBuffer b = pool.borrowObject(); // havuzda tek buffer vardı, ikincisi yaratılır
+            System.out.println("borrowed two, same object: " + (a == b) + " active: " + pool.getNumActive());
+            pool.returnObject(a);
+            pool.returnObject(b);
+            System.out.println("idle: " + pool.getNumIdle() + " active: " + pool.getNumActive());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 }
