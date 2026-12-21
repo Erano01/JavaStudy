@@ -30,6 +30,15 @@ import me.erano.com.dp.fmethod.collaborations.dicontainer.spring.creators.Comman
 import me.erano.com.dp.fmethod.collaborations.dicontainer.spring.creators.CommandManager$$SpringCGLIB$$0;
 import me.erano.com.dp.fmethod.collaborations.dicontainer.spring.products.AsyncCommand;
 import me.erano.com.dp.fmethod.collaborations.dicontainer.spring.products.Command;
+import me.erano.com.dp.fmethod.collaborations.iterator.commonscollections.map.creators.AbstractHashedMap;
+import me.erano.com.dp.fmethod.collaborations.iterator.commonscollections.map.creators.HashedMap;
+import me.erano.com.dp.fmethod.collaborations.iterator.commonscollections.map.creators.LinkedMap;
+import me.erano.com.dp.fmethod.collaborations.iterator.commonscollections.map.products.OrderedMapIterator;
+import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.TreePrinter;
+import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators.ArrayNode;
+import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators.JsonNode;
+import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators.ObjectNode;
+import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators.TextNode;
 
 public class Application {
 
@@ -45,6 +54,8 @@ public class Application {
         libgdxShader();
         springLookup();
         springInjection();
+        commonsCollectionsMap();
+        jacksonNode();
     }
 
     // classic.gof.document -> GoF Motivation (s. 107-108)
@@ -182,5 +193,57 @@ public class Application {
                 context.getBean(me.erano.com.dp.fmethod.competitions.dicontainer.spring.CommandManager.class);
         manager.process("import");
         manager.process("export");
+    }
+
+    // collaborations.iterator.commonscollections.map -> entry ve iterator factory method'ları birlikte override edilir
+    private static void commonsCollectionsMap() {
+        for (AbstractHashedMap<String, Integer> born : List.of(new HashedMap<String, Integer>(), new LinkedMap<String, Integer>())) {
+            born.put("Grace", 1906);
+            born.put("Ada", 1815);
+            born.put("Linus", 1969);
+            born.put("Alan", 1912);
+            System.out.println(born.getClass().getSimpleName());
+            System.out.println("  mapIterator: " + born.mapIterator().getClass().getSimpleName());
+            System.out.println("  entrySet iterator: " + born.entrySet().iterator().getClass().getSimpleName());
+            System.out.println("  toString: " + born); // mapIterator() ile
+            System.out.println("  keySet: " + born.keySet()); // AbstractMap -> entrySet() -> createEntrySetIterator()
+            System.out.println("  equals java.util.HashMap: " + born.equals(new java.util.HashMap<>(born)));
+        }
+
+        // Daraltılmış product: geriye de gidilebilir
+        LinkedMap<String, Integer> born = new LinkedMap<>();
+        born.put("Grace", 1906);
+        born.put("Ada", 1815);
+        born.put("Linus", 1969);
+        OrderedMapIterator<String, Integer> iterator = born.mapIterator();
+        while (iterator.hasNext()) {
+            iterator.next();
+        }
+        System.out.print("LinkedMap backwards:");
+        while (iterator.hasPrevious()) {
+            System.out.print(" " + iterator.previous());
+        }
+        System.out.println();
+
+        // Boş map'te yeni iterator yaratılmaz
+        System.out.println("empty entrySet iterator: " + new HashedMap<String, Integer>().entrySet().iterator().getClass().getSimpleName());
+    }
+
+    // collaborations.iterator.jackson.databind -> varsayılan product boş iterator, container'lar override eder
+    private static void jacksonNode() {
+        ObjectNode root = new ObjectNode()
+                .put("name", "Ada")
+                .put("born", 1815)
+                .set("languages", new ArrayNode().add("English").add("French"))
+                .set("children", new ArrayNode());
+        TreePrinter.print(root);
+
+        System.out.print("fieldNames:");
+        root.fieldNames().forEachRemaining(name -> System.out.print(" " + name));
+        System.out.println();
+
+        for (JsonNode node : List.of(root, new ArrayNode().add(1), new TextNode("Ada"))) {
+            System.out.println(node.getClass().getSimpleName() + " elements: " + node.elements().getClass().getSimpleName());
+        }
     }
 }
