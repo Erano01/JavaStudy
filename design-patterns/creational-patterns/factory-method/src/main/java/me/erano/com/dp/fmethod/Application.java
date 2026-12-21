@@ -47,6 +47,15 @@ import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.creators.De
 import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.creators.Pool;
 import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.creators.ReflectionPool;
 import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.products.Bullet;
+import me.erano.com.dp.fmethod.collaborations.supplier.commonslang.concurrent.creators.ComplexObjectInitializer;
+import me.erano.com.dp.fmethod.collaborations.supplier.commonslang.concurrent.creators.LazyInitializer;
+import me.erano.com.dp.fmethod.collaborations.supplier.commonslang.concurrent.products.ComplexObject;
+import me.erano.com.dp.fmethod.collaborations.supplier.jdk.threadlocal.PacketSerializer;
+import me.erano.com.dp.fmethod.collaborations.supplier.jdk.threadlocal.products.Kryo;
+import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.Actions;
+import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.Actor;
+import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.products.Action;
+import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.products.MoveToAction;
 
 public class Application {
 
@@ -66,6 +75,9 @@ public class Application {
         jacksonNode();
         libgdxPool();
         commonsPool();
+        jdkThreadLocal();
+        commonsLangLazyInitializer();
+        libgdxActions();
     }
 
     // classic.gof.document -> GoF Motivation (s. 107-108)
@@ -293,6 +305,59 @@ public class Application {
             System.out.println("idle: " + pool.getNumIdle() + " active: " + pool.getNumActive());
         } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    // collaborations.supplier.jdk.threadlocal -> gizli ConcreteCreator supplier'ı çağırır
+    private static void jdkThreadLocal() {
+        // ThreadLocal tipini import etmemek için: java.lang.ThreadLocal ile aynı adı taşır
+        for (var threadLocal : List.of(PacketSerializer.kryos, PacketSerializer.suppliedKryos)) {
+            System.out.println(threadLocal.getClass().getName().replaceAll(".*\\.", ""));
+            Kryo first = threadLocal.get();
+            System.out.println("  main: " + first + ", again: " + threadLocal.get() + " registered String: " + first.isRegistered(String.class));
+            Thread worker = new Thread(() -> System.out.println("  worker: " + threadLocal.get()));
+            worker.start();
+            try {
+                worker.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    // collaborations.supplier.commonslang.concurrent -> supplier'ı Creator'ın kendisi tutar
+    private static void commonsLangLazyInitializer() {
+        // 3.13 yolu: alt sınıf
+        LazyInitializer<ComplexObject> subclassed = new ComplexObjectInitializer();
+        // 3.14 yolu: builder ve supplier
+        LazyInitializer<ComplexObject> supplied = LazyInitializer.<ComplexObject>builder()
+                .setInitializer(ComplexObject::new)
+                .get();
+        for (LazyInitializer<ComplexObject> initializer : List.of(subclassed, supplied)) {
+            System.out.println(initializer.getClass().getSimpleName() + " initialized: " + initializer.isInitialized());
+            ComplexObject object = initializer.get(); // burada yaratılır
+            System.out.println("  same object: " + (object == initializer.get()) + " initialized: " + initializer.isInitialized());
+        }
+    }
+
+    // collaborations.supplier.libgdx.scene2d -> her action türü ::new ile kaydedilir, havuzu DefaultPool olur
+    private static void libgdxActions() {
+        Actor player = new Actor("player");
+        MoveToAction move = Actions.moveTo(100, 50, 1);
+        player.addAction(move);
+        player.addAction(Actions.fadeOut(0.5f));
+        player.act(0.5f);
+        System.out.println(player + " free MoveToAction: " + Actions.ACTION_POOLS.getPool(MoveToAction.class).getFree());
+        player.act(0.5f); // ikisi de biter ve havuzlarına döner
+        System.out.println(player + " free MoveToAction: " + Actions.ACTION_POOLS.getPool(MoveToAction.class).getFree());
+
+        MoveToAction again = Actions.moveTo(0, 0, 1);
+        System.out.println("reused MoveToAction: " + (again == move) + ", pool: " + again.getPool().getClass().getSimpleName());
+
+        try {
+            Actions.action(Action.class); // kaydedilmemiş tür
+        } catch (IllegalStateException e) {
+            System.out.println(e.getMessage());
         }
     }
 }

@@ -4,7 +4,8 @@ import java.lang.reflect.Constructor;
 
 // ConcreteCreator -> com.badlogic.gdx.utils.ReflectionPool
 // Nesneyi parametresiz constructor'ı reflection ile çağırarak yaratır.
-// Güncel libGDX'te deprecated'dır, yerine DefaultPool önerilir: reflection yavaştır ve bazı platformlarda sorun çıkarır.
+// Güncel libGDX'te deprecated'dır, yerine DefaultPool önerilir (PR #7474): ProGuard/R8 ve reflection'ı kısıtlayan
+// platformlarda bozulabilir, constructor yoksa hata ancak çalışırken çıkar. Ayrıntısı: supplier.libgdx.scene2d.creators.DefaultPool
 // Sadeleştirme: gerçekte libGDX'in ClassReflection sarmalayıcısını kullanır.
 @Deprecated
 public class ReflectionPool<T> extends Pool<T> {
