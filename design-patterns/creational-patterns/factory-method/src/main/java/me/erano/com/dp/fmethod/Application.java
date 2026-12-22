@@ -16,6 +16,10 @@ import me.erano.com.dp.fmethod.classic.parameterized.gof.creators.Creator;
 import me.erano.com.dp.fmethod.classic.parameterized.gof.creators.MyCreator;
 import me.erano.com.dp.fmethod.classic.parameterized.gof.products.Product;
 import me.erano.com.dp.fmethod.classic.parameterized.gof.products.ProductId;
+import me.erano.com.dp.fmethod.classic.staticfactory.paper.velocity.VelocityChannelRegistrar;
+import me.erano.com.dp.fmethod.classic.staticfactory.paper.velocity.products.ChannelIdentifier;
+import me.erano.com.dp.fmethod.classic.staticfactory.paper.velocity.products.LegacyChannelIdentifier;
+import me.erano.com.dp.fmethod.classic.staticfactory.paper.velocity.products.MinecraftChannelIdentifier;
 import me.erano.com.dp.fmethod.enums.guavacache.Segment;
 import me.erano.com.dp.fmethod.collaborations.templatemethod.lwjgl.buffer.CLongBuffer;
 import me.erano.com.dp.fmethod.collaborations.templatemethod.lwjgl.buffer.PointerBuffer;
@@ -109,6 +113,7 @@ public class Application {
         gofLazyInitialization();
         gofMaze();
         javaseCollections();
+        velocityChannelIdentifier();
         guavaCache();
         lwjglBuffer();
         libgdxShader();
@@ -188,6 +193,28 @@ public class Application {
             // -1: boyut bilinmiyor
             System.out.println("  spliterator size: " + names.spliterator().getExactSizeIfKnown());
         }
+    }
+
+    // classic.staticfactory.paper.velocity -> GoF Factory Method değil: tek product, girdiye göre üç yaratma yolu
+    private static void velocityChannelIdentifier() {
+        ChannelIdentifier brand = MinecraftChannelIdentifier.forDefaultNamespace("brand");
+        ChannelIdentifier parsed = MinecraftChannelIdentifier.from("minecraft:brand");
+        ChannelIdentifier chat = MinecraftChannelIdentifier.create("myplugin", "chat");
+        System.out.println(brand + " equals: " + brand.equals(parsed) + " same object: " + (brand == parsed));
+        // Parametre tipi aynı (String), anlamı farklı: forDefaultNamespace() metni ayırmaz
+        System.out.println("  from: " + MinecraftChannelIdentifier.from("myplugin:chat").getId());
+        System.out.println("  forDefaultNamespace: " + MinecraftChannelIdentifier.forDefaultNamespace("myplugin:chat").getId());
+        try {
+            MinecraftChannelIdentifier.create("MyPlugin", "chat");
+        } catch (IllegalArgumentException e) {
+            System.out.println("  " + e.getMessage());
+        }
+
+        VelocityChannelRegistrar registrar = new VelocityChannelRegistrar();
+        registrar.register(chat, new LegacyChannelIdentifier("BungeeCord"));
+        System.out.println("  bungeecord:main -> " + registrar.getFromId("bungeecord:main"));
+        registrar.getModernChannelIds().stream().map(ChannelIdentifier::getId).sorted()
+                .forEach(id -> System.out.println("  modern: " + id));
     }
 
     // enums.guavacache -> her enum sabiti bir ConcreteCreator

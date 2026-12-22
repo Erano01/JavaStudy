@@ -28,3 +28,6 @@ test-output/
 #bunları gönderme github actionsda build edicez zaten.
 **/target/
 *.jar
+
+# Claude Code
+CLAUDE.md
