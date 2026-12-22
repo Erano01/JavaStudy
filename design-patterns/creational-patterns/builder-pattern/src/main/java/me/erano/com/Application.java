@@ -24,6 +24,15 @@ import me.erano.com.builder.staticnested.endpoint.Endpoint;
 import me.erano.com.builder.staticnested.okhttp.request.BridgeInterceptor;
 import me.erano.com.builder.staticnested.okhttp.request.Request;
 import me.erano.com.builder.staticnested.okhttp.request.RequestBody;
+import me.erano.com.builder.step.cassandra.createtable.ClusteringOrder;
+import me.erano.com.builder.step.cassandra.createtable.DataType;
+import me.erano.com.builder.step.cassandra.createtable.SchemaBuilder;
+import me.erano.com.builder.step.cassandra.createtable.steps.CreateTable;
+import me.erano.com.builder.step.sponge.shapedcrafting.Ingredient;
+import me.erano.com.builder.step.sponge.shapedcrafting.ItemStack;
+import me.erano.com.builder.step.sponge.shapedcrafting.ItemType;
+import me.erano.com.builder.step.sponge.shapedcrafting.RecipeRegistration;
+import me.erano.com.builder.step.sponge.shapedcrafting.ShapedCraftingRecipe;
 
 public class Application {
 
@@ -34,6 +43,8 @@ public class Application {
 		bukkitFirework();
 		okhttpRequest();
 		staticNestedEndpoint();
+		spongeShapedCrafting();
+		cassandraCreateTable();
 		userDto();
 	}
 
@@ -152,6 +163,73 @@ public class Application {
 				.queryParam("name", "JR AIZAMK")
 				.build());
 		System.out.println(Endpoint.builder("https://freefoodparty.com").build());
+	}
+
+	// step.sponge.shapedcrafting -> iki farklı yol, aynı tarif
+	private static void spongeShapedCrafting() {
+		Ingredient diamond = Ingredient.of(ItemType.DIAMOND);
+		Ingredient stick = Ingredient.of(ItemType.STICK);
+		ItemStack pickaxe = ItemStack.of(ItemType.DIAMOND_PICKAXE, 1);
+
+		RecipeRegistration byAisle = ShapedCraftingRecipe.builder()
+				.aisle("DDD", " S ", " S ")
+				.where('D', diamond)
+				.where('S', stick)
+				.result(pickaxe)
+				.group("pickaxes")
+				.key("example:pickaxe_by_aisle")
+				.build();
+		RecipeRegistration byRows = ShapedCraftingRecipe.builder()
+				.rows()
+				.row(diamond, diamond, diamond)
+				.row(1, stick, Ingredient.empty())
+				.row(1, stick, Ingredient.empty())
+				.result(pickaxe)
+				.key("example:pickaxe_by_rows")
+				.build();
+
+		// Derlenmez, where() atlandı: ShapedCraftingRecipe.builder().aisle("DDD").result(pickaxe)
+
+		ItemType d = ItemType.DIAMOND;
+		ItemType s = ItemType.STICK;
+		ItemType air = ItemType.AIR;
+		ItemType[][] correct = { { d, d, d }, { air, s, air }, { air, s, air } };
+		ItemType[][] shifted = { { d, d, d }, { s, air, air }, { s, air, air } };
+		for (RecipeRegistration registration : List.of(byAisle, byRows)) {
+			ShapedCraftingRecipe recipe = registration.recipe();
+			System.out.println(registration.key() + " -> " + recipe.result() + " correct: " + recipe.isValid(correct)
+					+ " shifted: " + recipe.isValid(shifted));
+		}
+
+		// Tasarımın açığı: derlenir, hata çalışma anında çıkar
+		try {
+			ShapedCraftingRecipe.builder().key("example:empty").build();
+		} catch (IllegalStateException e) {
+			System.out.println(e.getMessage());
+		}
+	}
+
+	// step.cassandra.createtable -> partition key verilmeden build() yok
+	private static void cassandraCreateTable() {
+		// Derlenmez: SchemaBuilder.createTable("messages").build()
+		// Derlenmez: SchemaBuilder.createTable("messages").withColumn("body", DataType.TEXT)
+		CreateTable messages = SchemaBuilder.createTable("chat", "messages")
+				.ifNotExists()
+				.withPartitionKey("room_id", DataType.UUID)
+				.withClusteringColumn("sent_at", DataType.TIMEUUID)
+				.withStaticColumn("room_name", DataType.TEXT)
+				.withColumn("body", DataType.TEXT);
+
+		// Derlenmez, seçeneklerden sonra kolon eklenemez:
+		// messages.withComment("...").withColumn("author", DataType.TEXT)
+		System.out.println(messages
+				.withClusteringOrder("sent_at", ClusteringOrder.DESC)
+				.withDefaultTimeToLiveSeconds(86400)
+				.build().query());
+
+		// Her adım yeni nesne döner: yukarıdaki seçenekler messages'ı değiştirmedi
+		System.out.println(messages.build().query());
+		System.out.println(SchemaBuilder.createTable("users").withPartitionKey("id", DataType.UUID).build().query());
 	}
 
 	// competitions.staticfactorymethod.userdto -> builder gerekmeyen yer
