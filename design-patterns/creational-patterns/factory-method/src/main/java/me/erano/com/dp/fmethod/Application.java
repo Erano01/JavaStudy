@@ -56,6 +56,15 @@ import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.Actions;
 import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.Actor;
 import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.products.Action;
 import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.products.MoveToAction;
+import me.erano.com.dp.fmethod.collaborations.strategy.lucene.analysis.TermCollector;
+import me.erano.com.dp.fmethod.collaborations.strategy.lucene.analysis.creators.Analyzer;
+import me.erano.com.dp.fmethod.collaborations.strategy.lucene.analysis.creators.ProductAnalyzer;
+import me.erano.com.dp.fmethod.collaborations.strategy.lucene.analysis.creators.WhitespaceAnalyzer;
+import me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.container.RootBeanDefinition;
+import me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.creators.DefaultListableBeanFactory;
+import me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.strategies.CglibSubclassingInstantiationStrategy;
+import me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.strategies.InstantiationStrategy;
+import me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.strategies.SimpleInstantiationStrategy;
 
 public class Application {
 
@@ -78,6 +87,8 @@ public class Application {
         jdkThreadLocal();
         commonsLangLazyInitializer();
         libgdxActions();
+        springInstantiationStrategy();
+        luceneAnalyzer();
     }
 
     // classic.gof.document -> GoF Motivation (s. 107-108)
@@ -359,5 +370,53 @@ public class Application {
         } catch (IllegalStateException e) {
             System.out.println(e.getMessage());
         }
+    }
+
+    // collaborations.strategy.spring.beans -> createBean() yaratma işini InstantiationStrategy'ye devreder
+    private static void springInstantiationStrategy() {
+        // Scope, Command ve CommandManager tam adıyla: dicontainer örneğindekilerle aynı adı taşırlar
+        for (InstantiationStrategy strategy : List.of(new SimpleInstantiationStrategy(), new CglibSubclassingInstantiationStrategy())) {
+            System.out.println(strategy.getClass().getSimpleName());
+            DefaultListableBeanFactory factory = new DefaultListableBeanFactory();
+            factory.setInstantiationStrategy(strategy);
+            factory.registerBeanDefinition("command", new RootBeanDefinition(
+                    me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.products.Command.class,
+                    me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.container.Scope.PROTOTYPE));
+            factory.registerBeanDefinition("commandManager", new RootBeanDefinition(
+                    me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.products.CommandManager.class,
+                    me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.container.Scope.SINGLETON));
+
+            System.out.println("  command: " + factory.getBean("command").getClass().getSimpleName()
+                    + " same object: " + (factory.getBean("command") == factory.getBean("command")));
+            try {
+                me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.products.CommandManager manager =
+                        (me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.products.CommandManager) factory.getBean("commandManager");
+                System.out.println("  commandManager: " + manager.getClass().getSimpleName()
+                        + " same object: " + (manager == factory.getBean("commandManager")));
+                System.out.println("  " + manager.process("import"));
+            } catch (UnsupportedOperationException e) {
+                System.out.println("  commandManager: " + e.getMessage());
+            }
+        }
+    }
+
+    // collaborations.strategy.lucene.analysis -> strategy, factory method'un ne zaman çağrılacağını belirler
+    private static void luceneAnalyzer() {
+        System.out.println("WhitespaceAnalyzer");
+        TermCollector whitespace = new TermCollector(new WhitespaceAnalyzer());
+        System.out.println("  title: " + whitespace.collect("title", "Red Shoe"));
+        System.out.println("  title: " + whitespace.collect("title", "Blue Hat")); // component tekrar kullanılır
+
+        // Aynı ConcreteCreator, farklı strategy
+        System.out.println("ProductAnalyzer GLOBAL");
+        TermCollector global = new TermCollector(new ProductAnalyzer(Analyzer.GLOBAL_REUSE_STRATEGY));
+        System.out.println("  title: " + global.collect("title", "Red Shoe"));
+        System.out.println("  sku: " + global.collect("sku", "RS-42")); // yanlış: title'ın component'i kullanılır
+
+        System.out.println("ProductAnalyzer PER_FIELD");
+        TermCollector perField = new TermCollector(new ProductAnalyzer(Analyzer.PER_FIELD_REUSE_STRATEGY));
+        System.out.println("  title: " + perField.collect("title", "Red Shoe"));
+        System.out.println("  sku: " + perField.collect("sku", "RS-42"));
+        System.out.println("  title: " + perField.collect("title", "Blue Hat")); // yeni component yaratılmaz
     }
 }
