@@ -39,6 +39,66 @@ import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators
 import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators.JsonNode;
 import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators.ObjectNode;
 import me.erano.com.dp.fmethod.collaborations.iterator.jackson.databind.creators.TextNode;
+import me.erano.com.dp.fmethod.collaborations.objectpool.commonspool.ReaderUtil;
+import me.erano.com.dp.fmethod.collaborations.objectpool.commonspool.creators.StringBufferFactory;
+import me.erano.com.dp.fmethod.collaborations.objectpool.commonspool.pool.GenericObjectPool;
+import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.World;
+import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.creators.DefaultPool;
+import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.creators.Pool;
+import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.creators.ReflectionPool;
+import me.erano.com.dp.fmethod.collaborations.objectpool.libgdx.pool.products.Bullet;
+import me.erano.com.dp.fmethod.collaborations.supplier.commonslang.concurrent.creators.ComplexObjectInitializer;
+import me.erano.com.dp.fmethod.collaborations.supplier.commonslang.concurrent.creators.LazyInitializer;
+import me.erano.com.dp.fmethod.collaborations.supplier.commonslang.concurrent.products.ComplexObject;
+import me.erano.com.dp.fmethod.collaborations.supplier.jdk.threadlocal.PacketSerializer;
+import me.erano.com.dp.fmethod.collaborations.supplier.jdk.threadlocal.products.Kryo;
+import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.Actions;
+import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.Actor;
+import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.products.Action;
+import me.erano.com.dp.fmethod.collaborations.supplier.libgdx.scene2d.products.MoveToAction;
+import me.erano.com.dp.fmethod.collaborations.strategy.lucene.analysis.TermCollector;
+import me.erano.com.dp.fmethod.collaborations.strategy.lucene.analysis.creators.Analyzer;
+import me.erano.com.dp.fmethod.collaborations.strategy.lucene.analysis.creators.ProductAnalyzer;
+import me.erano.com.dp.fmethod.collaborations.strategy.lucene.analysis.creators.WhitespaceAnalyzer;
+import me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.container.RootBeanDefinition;
+import me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.creators.DefaultListableBeanFactory;
+import me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.strategies.CglibSubclassingInstantiationStrategy;
+import me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.strategies.InstantiationStrategy;
+import me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.strategies.SimpleInstantiationStrategy;
+import me.erano.com.dp.fmethod.collaborations.prototype.jackson.databind.ReportWriter;
+import me.erano.com.dp.fmethod.collaborations.prototype.jackson.databind.mappers.ForgetfulMapper;
+import me.erano.com.dp.fmethod.collaborations.prototype.jackson.databind.mappers.ObjectMapper;
+import me.erano.com.dp.fmethod.collaborations.prototype.jackson.databind.mappers.SerializationFeature;
+import me.erano.com.dp.fmethod.collaborations.prototype.jackson.databind.mappers.XmlMapper;
+import me.erano.com.dp.fmethod.collaborations.prototype.libgdx.particle.creators.ParticleEffectPool;
+import me.erano.com.dp.fmethod.collaborations.prototype.libgdx.particle.products.ParticleEffect;
+import me.erano.com.dp.fmethod.competitions.abstractfactory.libgdx.audio.Game;
+import me.erano.com.dp.fmethod.competitions.abstractfactory.libgdx.audio.factories.Audio;
+import me.erano.com.dp.fmethod.competitions.abstractfactory.libgdx.audio.factories.MockAudio;
+import me.erano.com.dp.fmethod.competitions.abstractfactory.libgdx.audio.factories.OpenALLwjgl3Audio;
+import me.erano.com.dp.fmethod.competitions.builder.spring.uri.UriComponents;
+import me.erano.com.dp.fmethod.competitions.builder.spring.uri.UriComponentsBuilder;
+import me.erano.com.dp.fmethod.competitions.prototype.jmonkeyengine.scene.EnemySpawner;
+import me.erano.com.dp.fmethod.competitions.prototype.jmonkeyengine.scene.products.Geometry;
+import me.erano.com.dp.fmethod.competitions.prototype.jmonkeyengine.scene.products.Material;
+import me.erano.com.dp.fmethod.competitions.prototype.jmonkeyengine.scene.products.Mesh;
+import me.erano.com.dp.fmethod.competitions.prototype.jmonkeyengine.scene.products.Node;
+import me.erano.com.dp.fmethod.competitions.prototype.spring.mail.SimpleMailMessage;
+import me.erano.com.dp.fmethod.competitions.prototype.spring.mail.SimpleOrderManager;
+import me.erano.com.dp.fmethod.competitions.staticfactorymethod.lwjgl.stack.Configuration;
+import me.erano.com.dp.fmethod.competitions.staticfactorymethod.lwjgl.stack.FrameRenderer;
+import me.erano.com.dp.fmethod.competitions.staticfactorymethod.lwjgl.stack.MemoryStack;
+import me.erano.com.dp.fmethod.competitions.staticfactorymethod.spring.http.HttpStatusCode;
+import me.erano.com.dp.fmethod.competitions.strategy.libgdx.model.AssetManager;
+import me.erano.com.dp.fmethod.competitions.strategy.libgdx.model.AssetTextureProvider;
+import me.erano.com.dp.fmethod.competitions.strategy.libgdx.model.Model;
+import me.erano.com.dp.fmethod.competitions.strategy.libgdx.model.TextureProvider;
+import me.erano.com.dp.fmethod.competitions.strategy.spring.jdbc.DataSource;
+import me.erano.com.dp.fmethod.competitions.strategy.spring.jdbc.JdbcTemplate;
+import me.erano.com.dp.fmethod.competitions.strategy.spring.jdbc.ResultSet;
+import me.erano.com.dp.fmethod.competitions.strategy.spring.jdbc.factorymethod.ActorMappingQuery;
+import me.erano.com.dp.fmethod.competitions.supplier.spring.async.AsyncExecutionSupport;
+import me.erano.com.dp.fmethod.competitions.supplier.spring.async.products.AlertingExceptionHandler;
 
 public class Application {
 
@@ -56,6 +116,24 @@ public class Application {
         springInjection();
         commonsCollectionsMap();
         jacksonNode();
+        libgdxPool();
+        commonsPool();
+        jdkThreadLocal();
+        commonsLangLazyInitializer();
+        libgdxActions();
+        springInstantiationStrategy();
+        luceneAnalyzer();
+        libgdxParticleEffectPool();
+        jacksonMapperCopy();
+        lwjglMemoryStack();
+        springHttpStatus();
+        springSingletonSupplier();
+        springRowMapper();
+        libgdxTextureProvider();
+        libgdxAudio();
+        jmeSpatialClone();
+        springTemplateMessage();
+        springUriBuilder();
     }
 
     // classic.gof.document -> GoF Motivation (s. 107-108)
@@ -244,6 +322,306 @@ public class Application {
 
         for (JsonNode node : List.of(root, new ArrayNode().add(1), new TextNode("Ada"))) {
             System.out.println(node.getClass().getSimpleName() + " elements: " + node.elements().getClass().getSimpleName());
+        }
+    }
+
+    // collaborations.objectpool.libgdx.pool -> havuzun kendisi Creator, boşken newObject() çağırır
+    @SuppressWarnings("deprecation")
+    private static void libgdxPool() {
+        World world = new World(); // anonim ConcreteCreator
+        world.fire(0, 0);
+        world.fire(50, 0);
+        System.out.println("fired: " + world.getActiveBullets() + " free: " + world.getBulletPool().getFree());
+        world.update(1f); // ikincisi x > 100 olur ve havuza döner
+        System.out.println("after update: " + world.getActiveBullets() + " free: " + world.getBulletPool().getFree());
+        world.fire(0, 10); // yeni nesne yaratılmaz, geri dönen kullanılır
+        System.out.println("fired again: " + world.getActiveBullets() + " free: " + world.getBulletPool().getFree());
+
+        // Diğer ConcreteCreator'lar: kendi alt sınıfını yazmadan
+        for (Pool<Bullet> pool : List.of(new DefaultPool<>(Bullet::new), new ReflectionPool<>(Bullet.class))) {
+            pool.fill(2);
+            System.out.println(pool.getClass().getSimpleName() + " filled, free: " + pool.getFree() + " obtain: " + pool.obtain());
+        }
+    }
+
+    // collaborations.objectpool.commonspool -> havuz factory nesnesine devreder, factory method onun içinde
+    private static void commonsPool() {
+        GenericObjectPool<StringBuffer> pool = new GenericObjectPool<>(new StringBufferFactory());
+        ReaderUtil readerUtil = new ReaderUtil(pool);
+        try {
+            System.out.println(readerUtil.readToString(new java.io.StringReader("first")));
+            System.out.println(readerUtil.readToString(new java.io.StringReader("second"))); // aynı buffer, boşaltılmış
+            System.out.println("idle: " + pool.getNumIdle() + " active: " + pool.getNumActive());
+
+            StringBuffer a = pool.borrowObject();
+            StringBuffer b = pool.borrowObject(); // havuzda tek buffer vardı, ikincisi yaratılır
+            System.out.println("borrowed two, same object: " + (a == b) + " active: " + pool.getNumActive());
+            pool.returnObject(a);
+            pool.returnObject(b);
+            System.out.println("idle: " + pool.getNumIdle() + " active: " + pool.getNumActive());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    // collaborations.supplier.jdk.threadlocal -> gizli ConcreteCreator supplier'ı çağırır
+    private static void jdkThreadLocal() {
+        // ThreadLocal tipini import etmemek için: java.lang.ThreadLocal ile aynı adı taşır
+        for (var threadLocal : List.of(PacketSerializer.kryos, PacketSerializer.suppliedKryos)) {
+            System.out.println(threadLocal.getClass().getName().replaceAll(".*\\.", ""));
+            Kryo first = threadLocal.get();
+            System.out.println("  main: " + first + ", again: " + threadLocal.get() + " registered String: " + first.isRegistered(String.class));
+            Thread worker = new Thread(() -> System.out.println("  worker: " + threadLocal.get()));
+            worker.start();
+            try {
+                worker.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    // collaborations.supplier.commonslang.concurrent -> supplier'ı Creator'ın kendisi tutar
+    private static void commonsLangLazyInitializer() {
+        // 3.13 yolu: alt sınıf
+        LazyInitializer<ComplexObject> subclassed = new ComplexObjectInitializer();
+        // 3.14 yolu: builder ve supplier
+        LazyInitializer<ComplexObject> supplied = LazyInitializer.<ComplexObject>builder()
+                .setInitializer(ComplexObject::new)
+                .get();
+        for (LazyInitializer<ComplexObject> initializer : List.of(subclassed, supplied)) {
+            System.out.println(initializer.getClass().getSimpleName() + " initialized: " + initializer.isInitialized());
+            ComplexObject object = initializer.get(); // burada yaratılır
+            System.out.println("  same object: " + (object == initializer.get()) + " initialized: " + initializer.isInitialized());
+        }
+    }
+
+    // collaborations.supplier.libgdx.scene2d -> her action türü ::new ile kaydedilir, havuzu DefaultPool olur
+    private static void libgdxActions() {
+        Actor player = new Actor("player");
+        MoveToAction move = Actions.moveTo(100, 50, 1);
+        player.addAction(move);
+        player.addAction(Actions.fadeOut(0.5f));
+        player.act(0.5f);
+        System.out.println(player + " free MoveToAction: " + Actions.ACTION_POOLS.getPool(MoveToAction.class).getFree());
+        player.act(0.5f); // ikisi de biter ve havuzlarına döner
+        System.out.println(player + " free MoveToAction: " + Actions.ACTION_POOLS.getPool(MoveToAction.class).getFree());
+
+        MoveToAction again = Actions.moveTo(0, 0, 1);
+        System.out.println("reused MoveToAction: " + (again == move) + ", pool: " + again.getPool().getClass().getSimpleName());
+
+        try {
+            Actions.action(Action.class); // kaydedilmemiş tür
+        } catch (IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    // collaborations.strategy.spring.beans -> createBean() yaratma işini InstantiationStrategy'ye devreder
+    private static void springInstantiationStrategy() {
+        // Scope, Command ve CommandManager tam adıyla: dicontainer örneğindekilerle aynı adı taşırlar
+        for (InstantiationStrategy strategy : List.of(new SimpleInstantiationStrategy(), new CglibSubclassingInstantiationStrategy())) {
+            System.out.println(strategy.getClass().getSimpleName());
+            DefaultListableBeanFactory factory = new DefaultListableBeanFactory();
+            factory.setInstantiationStrategy(strategy);
+            factory.registerBeanDefinition("command", new RootBeanDefinition(
+                    me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.products.Command.class,
+                    me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.container.Scope.PROTOTYPE));
+            factory.registerBeanDefinition("commandManager", new RootBeanDefinition(
+                    me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.products.CommandManager.class,
+                    me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.container.Scope.SINGLETON));
+
+            System.out.println("  command: " + factory.getBean("command").getClass().getSimpleName()
+                    + " same object: " + (factory.getBean("command") == factory.getBean("command")));
+            try {
+                me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.products.CommandManager manager =
+                        (me.erano.com.dp.fmethod.collaborations.strategy.spring.beans.products.CommandManager) factory.getBean("commandManager");
+                System.out.println("  commandManager: " + manager.getClass().getSimpleName()
+                        + " same object: " + (manager == factory.getBean("commandManager")));
+                System.out.println("  " + manager.process("import"));
+            } catch (UnsupportedOperationException e) {
+                System.out.println("  commandManager: " + e.getMessage());
+            }
+        }
+    }
+
+    // collaborations.strategy.lucene.analysis -> strategy, factory method'un ne zaman çağrılacağını belirler
+    private static void luceneAnalyzer() {
+        System.out.println("WhitespaceAnalyzer");
+        TermCollector whitespace = new TermCollector(new WhitespaceAnalyzer());
+        System.out.println("  title: " + whitespace.collect("title", "Red Shoe"));
+        System.out.println("  title: " + whitespace.collect("title", "Blue Hat")); // component tekrar kullanılır
+
+        // Aynı ConcreteCreator, farklı strategy
+        System.out.println("ProductAnalyzer GLOBAL");
+        TermCollector global = new TermCollector(new ProductAnalyzer(Analyzer.GLOBAL_REUSE_STRATEGY));
+        System.out.println("  title: " + global.collect("title", "Red Shoe"));
+        System.out.println("  sku: " + global.collect("sku", "RS-42")); // yanlış: title'ın component'i kullanılır
+
+        System.out.println("ProductAnalyzer PER_FIELD");
+        TermCollector perField = new TermCollector(new ProductAnalyzer(Analyzer.PER_FIELD_REUSE_STRATEGY));
+        System.out.println("  title: " + perField.collect("title", "Red Shoe"));
+        System.out.println("  sku: " + perField.collect("sku", "RS-42"));
+        System.out.println("  title: " + perField.collect("title", "Blue Hat")); // yeni component yaratılmaz
+    }
+
+    // collaborations.prototype.libgdx.particle -> factory method eldeki prototype'ı kopyalar
+    private static void libgdxParticleEffectPool() {
+        ParticleEffect explosion = new ParticleEffect();
+        explosion.load("explosion.p"); // dosya sadece burada okunur
+        ParticleEffectPool pool = new ParticleEffectPool(explosion);
+
+        ParticleEffectPool.PooledEffect first = pool.obtain();
+        ParticleEffectPool.PooledEffect second = pool.obtain();
+        first.scaleEffect(2);
+        first.update(0.5f);
+        System.out.println("first:  " + first);
+        System.out.println("second: " + second); // etkilenmez
+        first.free();
+        ParticleEffectPool.PooledEffect again = pool.obtain();
+        System.out.println("reused: " + (again == first) + " " + again); // ölçüsü prototype'tan geri alındı
+    }
+
+    // collaborations.prototype.jackson.databind -> copy() metodunun kendisi factory method
+    private static void jacksonMapperCopy() {
+        java.util.Map<String, Object> report = new java.util.LinkedHashMap<>();
+        report.put("title", "Sales");
+        report.put("count", 3);
+        for (ObjectMapper shared : List.of(new ObjectMapper(), new XmlMapper(), new ForgetfulMapper())) {
+            shared.enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
+            System.out.println(shared.getClass().getSimpleName());
+            try {
+                System.out.println(new ReportWriter(shared).write(report)); // sıralama ayarı kopyaya geçer
+                System.out.println("shared: " + shared.writeValueAsString(report)); // INDENT_OUTPUT ona geçmez
+            } catch (IllegalStateException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    // competitions.staticfactorymethod.lwjgl.stack -> sınıfı metot kendisi seçer
+    private static void lwjglMemoryStack() {
+        for (boolean debug : new boolean[] { false, true }) {
+            Configuration.DEBUG_STACK.set(debug);
+            MemoryStack stack = MemoryStack.create(64);
+            System.out.println(stack.getClass().getSimpleName());
+            FrameRenderer renderer = new FrameRenderer(stack);
+            renderer.render();
+            renderer.begin();
+            renderer.end(); // sadece debug sürümü uyarır
+        }
+        Configuration.DEBUG_STACK.set(null);
+    }
+
+    // competitions.staticfactorymethod.spring.http -> hazır sabit veya yeni nesne
+    private static void springHttpStatus() {
+        for (int code : new int[] { 200, 404, 499 }) {
+            HttpStatusCode status = HttpStatusCode.valueOf(code);
+            System.out.println(status + " " + status.getClass().getSimpleName() + " error: " + status.isError()
+                    + " same object: " + (status == HttpStatusCode.valueOf(code)));
+        }
+    }
+
+    // competitions.supplier.spring.async -> alt sınıf yerine supplier
+    private static void springSingletonSupplier() {
+        Runnable failing = () -> {
+            throw new IllegalStateException("mail server down");
+        };
+        for (AsyncExecutionSupport support : List.of(new AsyncExecutionSupport(null), new AsyncExecutionSupport(AlertingExceptionHandler::new))) {
+            System.out.println("AsyncExecutionSupport");
+            support.execute("ok", () -> System.out.println("  no handler yet"));
+            support.execute("sendMail", failing);
+            support.execute("sendMail", failing); // handler tekrar yaratılmaz
+        }
+    }
+
+    // competitions.strategy.spring.jdbc -> RowMapper ve Factory Method'lu karşılığı MappingSqlQuery
+    private static void springRowMapper() {
+        DataSource dataSource = sql -> new ResultSet(List.of(
+                java.util.Map.of("id", 1, "first_name", "Ada", "last_name", "Lovelace"),
+                java.util.Map.of("id", 2, "first_name", "Alan", "last_name", "Turing")));
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        // Aynı nesne, iki farklı product
+        List<me.erano.com.dp.fmethod.competitions.strategy.spring.jdbc.products.Actor> actors = jdbcTemplate.query(
+                "select id, first_name, last_name from t_actor",
+                (rs, rowNum) -> new me.erano.com.dp.fmethod.competitions.strategy.spring.jdbc.products.Actor(
+                        rs.getInt("id"), rs.getString("first_name"), rs.getString("last_name")));
+        List<String> names = jdbcTemplate.query("select last_name from t_actor", (rs, rowNum) -> rs.getString("last_name"));
+        System.out.println("RowMapper: " + actors);
+        System.out.println("RowMapper: " + names);
+        // Factory Method: her product için alt sınıf
+        System.out.println("MappingSqlQuery same result: " + new ActorMappingQuery(dataSource).execute().equals(actors));
+    }
+
+    // competitions.strategy.libgdx.model -> texture'ın nereden geleceğini strategy belirler
+    private static void libgdxTextureProvider() {
+        List<String> files = List.of("wood.png");
+        System.out.println("FileTextureProvider");
+        Model chair = new Model(files);
+        Model table = new Model(files);
+        System.out.println("  shared: " + (chair.getTextures().get(0) == table.getTextures().get(0)));
+
+        System.out.println("AssetTextureProvider");
+        AssetManager assetManager = new AssetManager();
+        assetManager.load("wood.png");
+        TextureProvider provider = new AssetTextureProvider(assetManager);
+        chair = new Model(files, provider);
+        table = new Model(files, provider);
+        System.out.println("  shared: " + (chair.getTextures().get(0) == table.getTextures().get(0)));
+    }
+
+    // competitions.abstractfactory.libgdx.audio -> Sound ve Music aynı aileden gelmek zorunda
+    private static void libgdxAudio() {
+        for (Audio audio : List.of(new OpenALLwjgl3Audio(2), new MockAudio())) {
+            System.out.println(audio.getClass().getSimpleName());
+            new Game(audio).run(); // OpenAL: 2 kaynak var, müzik birini tutar
+        }
+    }
+
+    // competitions.prototype.jmonkeyengine.scene -> hazır sahne kopyalanır
+    private static void jmeSpatialClone() {
+        Mesh mesh = new Mesh(5000);
+        Node ogre = new Node("ogre");
+        ogre.attachChild(new Geometry("body", mesh, new Material("green")));
+        EnemySpawner spawner = new EnemySpawner(ogre);
+
+        Node first = (Node) spawner.spawn(10);
+        Node second = (Node) spawner.spawn(20);
+        Geometry firstBody = (Geometry) first.getChild(0);
+        Geometry secondBody = (Geometry) second.getChild(0);
+        firstBody.getMaterial().setColor("red");
+        System.out.println(first + " " + second + " template: " + ogre);
+        System.out.println("mesh shared: " + (firstBody.getMesh() == secondBody.getMesh())
+                + ", child's parent is the clone: " + (firstBody.getParent() == first));
+    }
+
+    // competitions.prototype.spring.mail -> şablon mesaj her sipariş için kopyalanır
+    private static void springTemplateMessage() {
+        SimpleMailMessage template = new SimpleMailMessage(); // Spring'de @Bean
+        template.setFrom("shop@example.com");
+        template.setCc("archive@example.com");
+        template.setSubject("Your order");
+
+        SimpleOrderManager orderManager = new SimpleOrderManager(message -> {
+            System.out.println("sent: " + message);
+            message.getCc()[0] = "changed@example.com"; // kopyanın dizisi, şablona dokunmaz
+        }, template);
+        orderManager.placeOrder("ada@example.com", 1);
+        orderManager.placeOrder("alan@example.com", 2);
+        System.out.println("template: " + template);
+    }
+
+    // competitions.builder.spring.uri -> isteğe bağlı parçalar adım adım kurulur
+    private static void springUriBuilder() {
+        UriComponents search = UriComponentsBuilder.newInstance()
+                .scheme("https").host("example.com").pathSegment("books", "search")
+                .queryParam("author", "Lovelace").queryParam("page", 2)
+                .build();
+        UriComponents mail = UriComponentsBuilder.newInstance()
+                .scheme("mailto").schemeSpecificPart("ada@example.com")
+                .build();
+        for (UriComponents uri : List.of(search, mail)) {
+            System.out.println(uri.getClass().getSimpleName() + " " + uri);
         }
     }
 }
