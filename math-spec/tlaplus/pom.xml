@@ -9,6 +9,8 @@
         <version>1.0</version>
     </parent>
 
+    <packaging>pom</packaging>
+
     <groupId>me.erano.com.math.spec.tlaplus</groupId>
     <artifactId>tlaplus</artifactId>
 
@@ -18,4 +20,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <modules>
+        <module>die-hard</module>
+        <module>region-server</module>
+    </modules>
 </project>
