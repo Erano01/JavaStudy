@@ -8,13 +8,22 @@ algoritma ve tasarımların **ne yapması gerektiğini kesin olarak yazmak (spec
 
 ## Hangi araç ne için?
 
-| Araç | Cevapladığı soru | Java projelerimdeki yeri |
-|---|---|---|
-| **Lean** | Bu algoritma *her* girdi için doğru mu? | Algoritmayı modelleyip invariant'larını (ör. loop invariant) ve sonucunun doğruluğunu ispatlamak |
-| **TLA+** | Bu tasarım, olası *tüm* çalışma sıralarında invariant'larını koruyor mu? | Concurrent tasarımları modelleyip agresif optimizasyonların invariant'ları bozup bozmadığını denetlemek |
-| **LaTeX** | Bunu başka bir insana nasıl doğru anlatırım? | Algoritmayı, invariant'larını ve ispatını okunabilir bir belgeye dökmek |
+| Araç | Türü | Cevapladığı soru | Java projelerimdeki yeri |
+|---|---|---|---|
+| **Lean** | Proof system ve programlama dili | Bu algoritma *her* girdi için doğru mu? | Algoritmayı modelleyip invariant'larını (ör. loop invariant) ve sonucunun doğruluğunu ispatlamak |
+| **TLA+** | Spec dili | Bu tasarım tam olarak ne yapmalı? | Concurrent tasarımların durumlarını, adımlarını ve invariant'larını yazmak |
+| **TLC** | TLA+ için model checker | Bu spec, sonlu bir modelin *tüm* çalışma sıralarında invariant'larını koruyor mu? | Agresif optimizasyonların invariant'ları bozup bozmadığını denetlemek |
+| **TLAPS** | TLA+ için proof system | Bu spec, modelin boyutu ne olursa olsun invariant'larını koruyor mu? | TLC'nin sonlu modeli yetmediğinde tasarımın doğruluğunu ispatlamak |
+| **LaTeX** | Belge hazırlama dili | Bunu başka bir insana nasıl doğru anlatırım? | Algoritmayı, invariant'larını ve ispatını okunabilir bir belgeye dökmek |
 
-Lean ve TLA+ doğruluğu makineye denetletir; LaTeX hiçbir şeyi denetlemez, insana anlatır.
+- **TLA+, TLC ve TLAPS bağı:** Spec TLA+ ile yazılır, TLA+ kendi başına bir şey denetlemez. Aynı spec'i TLC durumları gezerek, TLAPS ise yazılan ispatı denetleyerek doğrular: **TLC dener, TLAPS ispatlar.**
+- **Lean ve TLAPS bağı:** İkisi de proof system'dir; ispatı insan yazar, makine denetler. Lean genel amaçlıdır, TLAPS yalnızca TLA+ spec'leri içindir.
+- **LaTeX** hiçbir şeyi denetlemez, insana anlatır.
+
+### ASCII gösterim
+
+ASCII ayrı bir araç değil, matematik sembollerini düz klavye karakterleriyle yazma biçimidir (`∧` → `/\`, `∈` → `\in`, `≤` → `<=`).
+TLA+ spec'leri böyle yazılır; Java yorumları ve commit mesajları gibi LaTeX'in render edilmediği yerlerde de işe yarar.
 
 ## Kaynaklar
 
