@@ -16,6 +16,9 @@ algoritma ve tasarımların **ne yapması gerektiğini kesin olarak yazmak (spec
 
 Lean ve TLA+ doğruluğu makineye denetletir; LaTeX hiçbir şeyi denetlemez, insana anlatır.
 
+ASCII ise ayrı bir araç değil, matematik sembollerini düz klavye karakterleriyle yazma biçimidir (`∧` → `/\`, `∈` → `\in`, `≤` → `<=`).
+TLA+ spec'leri böyle yazılır; Java yorumları ve commit mesajları gibi LaTeX'in render edilmediği yerlerde de işe yarar.
+
 ## Kaynaklar
 
 - Lean: [Theorem Proving in Lean 4](https://lean-lang.org/theorem_proving_in_lean4/)
