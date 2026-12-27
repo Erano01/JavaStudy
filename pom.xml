@@ -19,8 +19,5 @@
 		<module>solid-principles/interface-segregation-principle</module>
 		<module>solid-principles/dependency-inversion-principle</module>
 		<module>math-spec</module>
-		<module>math-spec/lean</module>
-		<module>math-spec/tlaplus</module>
-		<module>math-spec/latex</module>
 	</modules>
 </project>
