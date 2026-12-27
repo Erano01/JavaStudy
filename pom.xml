@@ -8,12 +8,8 @@
 	<packaging>pom</packaging>
 	<name>JavaStudy</name>
 	<modules>
-		<module>stream-api</module>
-		<module>lambda-expressions</module>
+		<module>language-facilities</module>
 		<module>design-patterns</module>
-		<module>generics</module>
-		<module>regular-expressions</module>
-		<module>jax-rs</module>
         <module>concurrency</module>
         <module>dsa-algorithms</module>
 		<module>solid-principles</module>
@@ -22,5 +18,8 @@
 		<module>solid-principles/liskov-substitution-principle</module>
 		<module>solid-principles/interface-segregation-principle</module>
 		<module>solid-principles/dependency-inversion-principle</module>
+		<module>math-spec</module>
+		<module>math-spec/lean</module>
+		<module>math-spec/tlaplus</module>
 	</modules>
 </project>
