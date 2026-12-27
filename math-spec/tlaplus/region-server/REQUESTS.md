@@ -1,3 +1,6 @@
+// Bu görev AI tarafından yazıldı, zor bir TLA+ ve JCiP ödevi olarak. AI'dan yardım almadan "/spec" klasöründe TLA+ spec'i yazılacak ve sonrasında Java implementasyonu JCiP de edinilen Concurrency internal bilgileri ile kodlanacak. 
+// AI-generated verilen görev aşağıda :
+
 # Proje: Pazar Meydanı
 
 Ben oyunun sahibiyim, sen engine ve server'ı yapıyorsun. Ne istediğimi yazdım, nasıl yapacağına sen karar vereceksin.
