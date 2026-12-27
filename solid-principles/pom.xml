@@ -18,4 +18,12 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <modules>
+        <module>dependency-inversion-principle</module>
+        <module>interface-segregation-principle</module>
+        <module>liskov-substitution-principle</module>
+        <module>open-closed-principle</module>
+        <module>single-responsibility-principle</module>
+    </modules>
+
 </project>
