@@ -5,12 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>me.erano.com</groupId>
-        <artifactId>JavaStudy</artifactId>
+        <artifactId>concurrency</artifactId>
         <version>1.0</version>
-        <relativePath>../../../pom.xml</relativePath>
     </parent>
 
-    <groupId>me.erano.com.math.spec.tlaplus.regionserver</groupId>
+    <groupId>me.erano.com.concurrency.regionserver</groupId>
     <artifactId>region-server</artifactId>
 
     <repositories>
@@ -23,6 +22,7 @@
     <properties>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
+        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <lwjgl.version>3.4.3</lwjgl.version>

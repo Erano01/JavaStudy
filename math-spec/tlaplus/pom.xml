@@ -22,6 +22,5 @@
 
     <modules>
         <module>die-hard</module>
-        <module>region-server</module>
     </modules>
 </project>
