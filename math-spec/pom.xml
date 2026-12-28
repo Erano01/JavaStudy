@@ -21,6 +21,5 @@
     <modules>
         <module>lean</module>
         <module>tlaplus</module>
-        <module>latex</module>
     </modules>
 </project>
