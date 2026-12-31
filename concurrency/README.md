@@ -1,5 +1,10 @@
 # Concurrency Study
 
+# Theoric Materials
+- JCiP Brian Goetz -> Java Concurrency in Practice Book
+
+# Video Course Materials
+- TLA+ Leslie Lamport -> https://www.youtube.com/playlist?list=PLWAv2Etpa7AOAwkreYImYt0gIpOdWQevD
 
 # Usefull Tools/Programs/
 
